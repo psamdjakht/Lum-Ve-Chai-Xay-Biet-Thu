@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <meta name="theme-color" content="#2f8f6d" />
+  <meta name="description" content="Xưởng Tái Sinh - game Web Việt hóa nhẹ nhàng dành cho trẻ em: nhặt đồ, tháo rã, bán, xây căn cứ và chơi thử thách cùng bạn bè." />
+  <title>Xưởng Tái Sinh</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="rotateNotice" class="rotate-notice" aria-live="polite">
+    <div class="rotate-card"><div class="rotate-icon">📱↻</div><strong>Hãy xoay ngang điện thoại</strong><span>Game được thiết kế để chơi ở chế độ màn hình ngang.</span></div>
+  </div>
+
+  <div id="app">
+    <section id="homeScreen" class="screen home-screen active">
+      <div class="home-art" aria-hidden="true">
+        <div class="sun"></div><div class="hill hill-a"></div><div class="hill hill-b"></div>
+        <div class="warehouse"><span>♻️</span></div><div class="truck">🚚</div>
+      </div>
+      <div class="home-panel glass">
+        <div class="brand-row"><img src="assets/icon.svg" alt="" /><div><h1>Xưởng Tái Sinh</h1><p>Nhặt đồ • Tháo rã • Phục hồi • Xây thị trấn xanh</p></div></div>
+        <div id="profileSummary" class="profile-summary"></div>
+        <div class="home-actions">
+          <button id="continueBtn" class="btn primary large">▶ Tiếp tục hành trình</button>
+          <button id="newGameBtn" class="btn secondary">🌱 Tạo hồ sơ mới</button>
+          <button id="onlineBtn" class="btn accent">👥 Chơi cùng bạn bè</button>
+          <button id="howToBtn" class="btn ghost">❔ Cách chơi</button>
+          <button id="settingsBtn" class="btn ghost">⚙️ Cài đặt & dữ liệu</button>
+        </div>
+        <p class="home-note">Không chiến đấu, không chat tự do. Tiến trình cá nhân được lưu trên thiết bị.</p>
+      </div>
+      <div class="version">v<span id="versionText">1.0.0</span></div>
+    </section>
+
+    <section id="gameScreen" class="screen game-screen">
+      <canvas id="gameCanvas" width="1280" height="720" aria-label="Khu vực chơi"></canvas>
+      <div id="hud" class="hud">
+        <div class="hud-left">
+          <button id="homeBtn" class="icon-btn" title="Về menu">☰</button>
+          <div class="hud-pill"><span>🪙</span><b id="coinText">0</b></div>
+          <div class="hud-pill"><span>⭐</span><b id="levelText">1</b></div>
+          <div class="hud-pill load-pill"><span>🎒</span><b id="weightText">0/20 kg</b><i><em id="weightBar"></em></i></div>
+        </div>
+        <div class="hud-center">
+          <div id="zoneTitle" class="zone-title">Căn cứ</div>
+          <div id="objectiveMini" class="objective-mini">Chọn một nhiệm vụ để bắt đầu.</div>
+        </div>
+        <div class="hud-right">
+          <div id="timerPill" class="hud-pill hidden"><span>⏱️</span><b id="timerText">08:00</b></div>
+          <button id="missionsBtn" class="icon-btn" title="Nhiệm vụ">📜</button>
+          <button id="bagBtn" class="icon-btn" title="Túi đồ">🎒</button>
+        </div>
+      </div>
+      <div id="toastLayer" class="toast-layer" aria-live="polite"></div>
+      <div id="interactionCard" class="interaction-card hidden"><div id="interactionIcon" class="interaction-icon">📦</div><div><strong id="interactionName">Vật phẩm</strong><span id="interactionInfo">1 kg</span></div><button id="interactBtn" class="btn primary compact">Nhặt</button></div>
+      <div id="touchControls" class="touch-controls">
+        <div id="joystick" class="joystick"><div id="joystickKnob" class="joystick-knob"></div></div>
+        <div class="touch-actions">
+          <button id="actionBtn" class="round-btn action">✋<span>Nhặt</span></button>
+          <button id="sprintBtn" class="round-btn sprint">🏃<span>Chạy</span></button>
+          <button id="returnBtn" class="round-btn return">🏠<span>Về căn cứ</span></button>
+        </div>
+      </div>
+      <div id="onlineBanner" class="online-banner hidden"><span id="onlineStatusDot"></span><b id="onlineRoomText">Phòng</b><span id="onlineProgressText"></span><button id="copyRoomLinkBtn" class="small-link">Sao chép link</button></div>
+    </section>
+  </div>
+
+  <div id="modalRoot" class="modal-root" aria-live="polite"></div>
+
+  <template id="modalTemplate">
+    <div class="modal-backdrop"><div class="modal-card"><button class="modal-close" aria-label="Đóng">✕</button><div class="modal-content"></div></div></div>
+  </template>
+
+  <script src="game-data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

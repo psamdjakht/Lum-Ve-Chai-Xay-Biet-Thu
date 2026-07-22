@@ -1,0 +1,1277 @@
+{
+  "items": [
+    {
+      "id": "chai_nhua_nho",
+      "name": "Chai nhựa nhỏ",
+      "icon": "🧴",
+      "value": 5,
+      "rarity": 1,
+      "weight": 0.2,
+      "zones": [
+        1,
+        2,
+        6
+      ],
+      "components": {
+        "nhua": 1
+      }
+    },
+    {
+      "id": "chai_nhua_lon",
+      "name": "Can nhựa lớn",
+      "icon": "🪣",
+      "value": 22,
+      "rarity": 1,
+      "weight": 1.2,
+      "zones": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "components": {
+        "nhua": 4
+      }
+    },
+    {
+      "id": "thung_carton",
+      "name": "Thùng carton",
+      "icon": "📦",
+      "value": 14,
+      "rarity": 1,
+      "weight": 1,
+      "zones": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "components": {
+        "giay": 4
+      }
+    },
+    {
+      "id": "bao_giay",
+      "name": "Túi giấy cũ",
+      "icon": "🛍️",
+      "value": 6,
+      "rarity": 1,
+      "weight": 0.3,
+      "zones": [
+        1,
+        2,
+        4
+      ],
+      "components": {
+        "giay": 2
+      }
+    },
+    {
+      "id": "lon_nhom",
+      "name": "Lon nhôm",
+      "icon": "🥫",
+      "value": 8,
+      "rarity": 1,
+      "weight": 0.15,
+      "zones": [
+        1,
+        2,
+        4,
+        6,
+        8
+      ],
+      "components": {
+        "nhom": 1
+      }
+    },
+    {
+      "id": "chai_thuy_tinh",
+      "name": "Chai thủy tinh",
+      "icon": "🍾",
+      "value": 10,
+      "rarity": 1,
+      "weight": 0.6,
+      "zones": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "components": {
+        "thuytinh": 2
+      }
+    },
+    {
+      "id": "day_dien_ngan",
+      "name": "Đoạn dây điện",
+      "icon": "🔌",
+      "value": 18,
+      "rarity": 2,
+      "weight": 0.4,
+      "zones": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "components": {
+        "dong": 1,
+        "nhua": 1
+      }
+    },
+    {
+      "id": "oc_vit_hop",
+      "name": "Hộp ốc vít",
+      "icon": "🔩",
+      "value": 24,
+      "rarity": 2,
+      "weight": 0.8,
+      "zones": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "components": {
+        "sat": 3
+      }
+    },
+    {
+      "id": "ghe_go_gay",
+      "name": "Ghế gỗ gãy",
+      "icon": "🪑",
+      "value": 42,
+      "rarity": 1,
+      "weight": 7,
+      "zones": [
+        1,
+        2,
+        4
+      ],
+      "components": {
+        "go": 8,
+        "sat": 1
+      }
+    },
+    {
+      "id": "den_ban_cu",
+      "name": "Đèn bàn cũ",
+      "icon": "💡",
+      "value": 45,
+      "rarity": 2,
+      "weight": 2,
+      "zones": [
+        1,
+        2,
+        4
+      ],
+      "components": {
+        "sat": 2,
+        "dong": 1,
+        "linhkien": 1
+      }
+    },
+    {
+      "id": "quat_ban_hong",
+      "name": "Quạt bàn hỏng",
+      "icon": "🌀",
+      "value": 65,
+      "rarity": 2,
+      "weight": 4.5,
+      "zones": [
+        1,
+        2,
+        3
+      ],
+      "components": {
+        "nhua": 3,
+        "dong": 2,
+        "sat": 2,
+        "linhkien": 1
+      }
+    },
+    {
+      "id": "noi_nhom_cu",
+      "name": "Nồi nhôm cũ",
+      "icon": "🍲",
+      "value": 38,
+      "rarity": 1,
+      "weight": 1.8,
+      "zones": [
+        1,
+        2,
+        4
+      ],
+      "components": {
+        "nhom": 4
+      }
+    },
+    {
+      "id": "khay_nhua",
+      "name": "Khay nhựa",
+      "icon": "🧺",
+      "value": 14,
+      "rarity": 1,
+      "weight": 0.7,
+      "zones": [
+        2,
+        4
+      ],
+      "components": {
+        "nhua": 2
+      }
+    },
+    {
+      "id": "can_dien_tu",
+      "name": "Cân điện tử hỏng",
+      "icon": "⚖️",
+      "value": 85,
+      "rarity": 2,
+      "weight": 3.5,
+      "zones": [
+        2,
+        4
+      ],
+      "components": {
+        "nhua": 2,
+        "linhkien": 3,
+        "pin": 1,
+        "dong": 1
+      }
+    },
+    {
+      "id": "may_tinh_tien",
+      "name": "Máy tính tiền cũ",
+      "icon": "🧮",
+      "value": 96,
+      "rarity": 3,
+      "weight": 4,
+      "zones": [
+        2,
+        4
+      ],
+      "components": {
+        "nhua": 2,
+        "linhkien": 4,
+        "dong": 1
+      }
+    },
+    {
+      "id": "xe_day_hang",
+      "name": "Xe đẩy hàng cũ",
+      "icon": "🛒",
+      "value": 120,
+      "rarity": 2,
+      "weight": 14,
+      "zones": [
+        2,
+        4
+      ],
+      "components": {
+        "sat": 12,
+        "caoSu": 4
+      }
+    },
+    {
+      "id": "bien_quang_cao",
+      "name": "Biển quảng cáo cũ",
+      "icon": "🪧",
+      "value": 74,
+      "rarity": 1,
+      "weight": 8,
+      "zones": [
+        2,
+        4
+      ],
+      "components": {
+        "sat": 6,
+        "nhua": 3
+      }
+    },
+    {
+      "id": "thung_xop",
+      "name": "Thùng xốp",
+      "icon": "🧊",
+      "value": 16,
+      "rarity": 1,
+      "weight": 1.4,
+      "zones": [
+        2,
+        4,
+        6
+      ],
+      "components": {
+        "nhua": 3
+      }
+    },
+    {
+      "id": "du_mua_hong",
+      "name": "Dù che mưa hỏng",
+      "icon": "☂️",
+      "value": 33,
+      "rarity": 1,
+      "weight": 3,
+      "zones": [
+        2,
+        4,
+        6
+      ],
+      "components": {
+        "vai": 4,
+        "sat": 2
+      }
+    },
+    {
+      "id": "ro_nhua",
+      "name": "Rổ nhựa",
+      "icon": "🧺",
+      "value": 18,
+      "rarity": 1,
+      "weight": 0.8,
+      "zones": [
+        2,
+        4
+      ],
+      "components": {
+        "nhua": 3
+      }
+    },
+    {
+      "id": "dao_bep_cu",
+      "name": "Dao bếp cùn",
+      "icon": "🔪",
+      "value": 20,
+      "rarity": 2,
+      "weight": 0.5,
+      "zones": [
+        2,
+        4
+      ],
+      "components": {
+        "sat": 2,
+        "go": 1
+      }
+    },
+    {
+      "id": "am_dun_nuoc",
+      "name": "Ấm đun nước hỏng",
+      "icon": "🫖",
+      "value": 55,
+      "rarity": 2,
+      "weight": 1.6,
+      "zones": [
+        2,
+        4
+      ],
+      "components": {
+        "nhua": 1,
+        "sat": 2,
+        "dong": 1,
+        "linhkien": 1
+      }
+    },
+    {
+      "id": "motor_nho",
+      "name": "Mô-tơ nhỏ",
+      "icon": "⚙️",
+      "value": 105,
+      "rarity": 3,
+      "weight": 3,
+      "zones": [
+        3,
+        5,
+        7
+      ],
+      "components": {
+        "sat": 3,
+        "dong": 3,
+        "linhkien": 2
+      }
+    },
+    {
+      "id": "motor_lon",
+      "name": "Mô-tơ công nghiệp",
+      "icon": "🏭",
+      "value": 330,
+      "rarity": 4,
+      "weight": 15,
+      "zones": [
+        3,
+        5,
+        7
+      ],
+      "components": {
+        "sat": 12,
+        "dong": 8,
+        "linhkien": 4
+      }
+    },
+    {
+      "id": "hop_so",
+      "name": "Hộp số cũ",
+      "icon": "⚙️",
+      "value": 210,
+      "rarity": 3,
+      "weight": 11,
+      "zones": [
+        3,
+        5,
+        7
+      ],
+      "components": {
+        "sat": 14,
+        "linhkien": 2
+      }
+    },
+    {
+      "id": "may_khoan_hong",
+      "name": "Máy khoan hỏng",
+      "icon": "🛠️",
+      "value": 95,
+      "rarity": 3,
+      "weight": 3,
+      "zones": [
+        3,
+        5
+      ],
+      "components": {
+        "nhua": 2,
+        "dong": 2,
+        "linhkien": 3,
+        "sat": 2
+      }
+    },
+    {
+      "id": "binh_acquy",
+      "name": "Bình ắc quy cũ",
+      "icon": "🔋",
+      "value": 150,
+      "rarity": 3,
+      "weight": 9,
+      "zones": [
+        3,
+        5,
+        7
+      ],
+      "components": {
+        "pin": 6,
+        "sat": 3
+      }
+    },
+    {
+      "id": "ong_dong",
+      "name": "Ống đồng",
+      "icon": "🟠",
+      "value": 150,
+      "rarity": 3,
+      "weight": 4,
+      "zones": [
+        3,
+        5,
+        7
+      ],
+      "components": {
+        "dong": 8
+      }
+    },
+    {
+      "id": "tam_sat",
+      "name": "Tấm sắt",
+      "icon": "⬛",
+      "value": 88,
+      "rarity": 2,
+      "weight": 8,
+      "zones": [
+        3,
+        5,
+        7
+      ],
+      "components": {
+        "sat": 12
+      }
+    },
+    {
+      "id": "banh_xe",
+      "name": "Bánh xe cũ",
+      "icon": "🛞",
+      "value": 68,
+      "rarity": 2,
+      "weight": 7,
+      "zones": [
+        3,
+        5,
+        7
+      ],
+      "components": {
+        "caoSu": 6,
+        "sat": 3
+      }
+    },
+    {
+      "id": "may_cat_sat",
+      "name": "Máy cắt sắt hỏng",
+      "icon": "🪚",
+      "value": 180,
+      "rarity": 4,
+      "weight": 8.5,
+      "zones": [
+        3,
+        5
+      ],
+      "components": {
+        "sat": 8,
+        "dong": 3,
+        "linhkien": 4
+      }
+    },
+    {
+      "id": "bom_nuoc",
+      "name": "Máy bơm nước",
+      "icon": "🚰",
+      "value": 155,
+      "rarity": 3,
+      "weight": 7,
+      "zones": [
+        3,
+        5,
+        7
+      ],
+      "components": {
+        "sat": 6,
+        "dong": 3,
+        "linhkien": 3
+      }
+    },
+    {
+      "id": "day_curoa",
+      "name": "Dây curoa",
+      "icon": "➰",
+      "value": 34,
+      "rarity": 2,
+      "weight": 0.8,
+      "zones": [
+        3,
+        5
+      ],
+      "components": {
+        "caoSu": 3
+      }
+    },
+    {
+      "id": "hop_dung_cu",
+      "name": "Hộp dụng cụ cũ",
+      "icon": "🧰",
+      "value": 125,
+      "rarity": 3,
+      "weight": 5,
+      "zones": [
+        3,
+        5
+      ],
+      "components": {
+        "sat": 5,
+        "linhkien": 2
+      }
+    },
+    {
+      "id": "chai_nuoc_mau",
+      "name": "Chai nước nhiều màu",
+      "icon": "🧃",
+      "value": 6,
+      "rarity": 1,
+      "weight": 0.2,
+      "zones": [
+        6
+      ],
+      "components": {
+        "nhua": 1
+      }
+    },
+    {
+      "id": "ghe_cong_vien",
+      "name": "Thanh ghế công viên",
+      "icon": "🪑",
+      "value": 58,
+      "rarity": 2,
+      "weight": 9,
+      "zones": [
+        6
+      ],
+      "components": {
+        "go": 8,
+        "sat": 4
+      }
+    },
+    {
+      "id": "den_nang_luong",
+      "name": "Đèn năng lượng hỏng",
+      "icon": "🏮",
+      "value": 130,
+      "rarity": 3,
+      "weight": 4,
+      "zones": [
+        6
+      ],
+      "components": {
+        "nhua": 2,
+        "pin": 3,
+        "linhkien": 3,
+        "dong": 1
+      }
+    },
+    {
+      "id": "voi_tuoi_cay",
+      "name": "Vòi tưới cây cũ",
+      "icon": "🚿",
+      "value": 35,
+      "rarity": 1,
+      "weight": 2,
+      "zones": [
+        6
+      ],
+      "components": {
+        "caoSu": 4,
+        "nhua": 1
+      }
+    },
+    {
+      "id": "xe_dap_tre_em",
+      "name": "Xe đạp trẻ em hỏng",
+      "icon": "🚲",
+      "value": 145,
+      "rarity": 3,
+      "weight": 10,
+      "zones": [
+        1,
+        6
+      ],
+      "components": {
+        "sat": 9,
+        "caoSu": 4,
+        "linhkien": 2
+      }
+    },
+    {
+      "id": "qua_bong_xep",
+      "name": "Quả bóng xẹp",
+      "icon": "⚽",
+      "value": 12,
+      "rarity": 1,
+      "weight": 0.5,
+      "zones": [
+        6
+      ],
+      "components": {
+        "caoSu": 2
+      }
+    },
+    {
+      "id": "bang_hieu_go",
+      "name": "Bảng hiệu gỗ",
+      "icon": "🪧",
+      "value": 50,
+      "rarity": 2,
+      "weight": 6,
+      "zones": [
+        6
+      ],
+      "components": {
+        "go": 7,
+        "sat": 1
+      }
+    },
+    {
+      "id": "luoi_sat",
+      "name": "Lưới sắt",
+      "icon": "🕸️",
+      "value": 64,
+      "rarity": 2,
+      "weight": 5,
+      "zones": [
+        6,
+        7
+      ],
+      "components": {
+        "sat": 7
+      }
+    },
+    {
+      "id": "luoi_danh_ca",
+      "name": "Lưới đánh cá cũ",
+      "icon": "🕸️",
+      "value": 42,
+      "rarity": 2,
+      "weight": 2.5,
+      "zones": [
+        8
+      ],
+      "components": {
+        "vai": 6,
+        "nhua": 1
+      }
+    },
+    {
+      "id": "phao_xop",
+      "name": "Phao xốp",
+      "icon": "🛟",
+      "value": 26,
+      "rarity": 1,
+      "weight": 1,
+      "zones": [
+        8
+      ],
+      "components": {
+        "nhua": 4
+      }
+    },
+    {
+      "id": "hop_thiec",
+      "name": "Hộp thiếc",
+      "icon": "🥫",
+      "value": 13,
+      "rarity": 1,
+      "weight": 0.4,
+      "zones": [
+        8
+      ],
+      "components": {
+        "sat": 2
+      }
+    },
+    {
+      "id": "kinh_lan",
+      "name": "Kính lặn cũ",
+      "icon": "🤿",
+      "value": 36,
+      "rarity": 2,
+      "weight": 0.8,
+      "zones": [
+        8
+      ],
+      "components": {
+        "nhua": 2,
+        "thuytinh": 1,
+        "caoSu": 1
+      }
+    },
+    {
+      "id": "radio_cu",
+      "name": "Radio cũ",
+      "icon": "📻",
+      "value": 85,
+      "rarity": 3,
+      "weight": 1.8,
+      "zones": [
+        1,
+        4,
+        8
+      ],
+      "components": {
+        "nhua": 2,
+        "dong": 1,
+        "linhkien": 3,
+        "pin": 1
+      }
+    },
+    {
+      "id": "la_ban",
+      "name": "La bàn cũ",
+      "icon": "🧭",
+      "value": 72,
+      "rarity": 3,
+      "weight": 0.3,
+      "zones": [
+        8
+      ],
+      "components": {
+        "sat": 1,
+        "thuytinh": 1,
+        "linhkien": 1
+      }
+    },
+    {
+      "id": "thuyen_mo_hinh",
+      "name": "Thuyền mô hình",
+      "icon": "⛵",
+      "value": 75,
+      "rarity": 3,
+      "weight": 1.4,
+      "zones": [
+        8
+      ],
+      "components": {
+        "go": 3,
+        "vai": 1,
+        "sat": 1
+      }
+    },
+    {
+      "id": "vo_so",
+      "name": "Vỏ sò trang trí",
+      "icon": "🐚",
+      "value": 18,
+      "rarity": 2,
+      "weight": 0.2,
+      "zones": [
+        8
+      ],
+      "components": {}
+    },
+    {
+      "id": "go_troi_dat",
+      "name": "Gỗ trôi dạt",
+      "icon": "🪵",
+      "value": 28,
+      "rarity": 1,
+      "weight": 4,
+      "zones": [
+        8
+      ],
+      "components": {
+        "go": 5
+      }
+    },
+    {
+      "id": "sach_cu",
+      "name": "Sách cũ",
+      "icon": "📚",
+      "value": 20,
+      "rarity": 1,
+      "weight": 0.8,
+      "zones": [
+        1,
+        4,
+        6
+      ],
+      "components": {
+        "giay": 2
+      }
+    },
+    {
+      "id": "may_chieu_hong",
+      "name": "Máy chiếu hỏng",
+      "icon": "📽️",
+      "value": 135,
+      "rarity": 4,
+      "weight": 3.8,
+      "zones": [
+        4,
+        7
+      ],
+      "components": {
+        "nhua": 2,
+        "linhkien": 5,
+        "dong": 2,
+        "thuytinh": 1
+      }
+    },
+    {
+      "id": "laptop_hong",
+      "name": "Laptop hỏng",
+      "icon": "💻",
+      "value": 180,
+      "rarity": 4,
+      "weight": 2.2,
+      "zones": [
+        4,
+        7
+      ],
+      "components": {
+        "nhua": 2,
+        "linhkien": 7,
+        "dong": 2,
+        "pin": 2
+      }
+    },
+    {
+      "id": "ban_hoc_gay",
+      "name": "Bàn học gãy",
+      "icon": "🪑",
+      "value": 72,
+      "rarity": 2,
+      "weight": 12,
+      "zones": [
+        4
+      ],
+      "components": {
+        "go": 10,
+        "sat": 3
+      }
+    },
+    {
+      "id": "bang_trang",
+      "name": "Bảng trắng cũ",
+      "icon": "🧾",
+      "value": 65,
+      "rarity": 2,
+      "weight": 7,
+      "zones": [
+        4
+      ],
+      "components": {
+        "nhua": 3,
+        "nhom": 3
+      }
+    },
+    {
+      "id": "dong_ho_treo",
+      "name": "Đồng hồ treo tường",
+      "icon": "🕰️",
+      "value": 48,
+      "rarity": 2,
+      "weight": 1,
+      "zones": [
+        1,
+        4
+      ],
+      "components": {
+        "nhua": 2,
+        "linhkien": 1,
+        "pin": 1
+      }
+    },
+    {
+      "id": "kinh_hien_vi",
+      "name": "Kính hiển vi cũ",
+      "icon": "🔬",
+      "value": 210,
+      "rarity": 5,
+      "weight": 3,
+      "zones": [
+        4,
+        7
+      ],
+      "components": {
+        "sat": 3,
+        "thuytinh": 3,
+        "linhkien": 4
+      }
+    },
+    {
+      "id": "hop_but_mau",
+      "name": "Hộp bút màu",
+      "icon": "🖍️",
+      "value": 24,
+      "rarity": 2,
+      "weight": 0.5,
+      "zones": [
+        4
+      ],
+      "components": {
+        "nhua": 1,
+        "go": 1
+      }
+    },
+    {
+      "id": "bo_mach",
+      "name": "Bo mạch điện tử",
+      "icon": "🧩",
+      "value": 95,
+      "rarity": 4,
+      "weight": 0.4,
+      "zones": [
+        5,
+        7
+      ],
+      "components": {
+        "linhkien": 5,
+        "dong": 1
+      }
+    },
+    {
+      "id": "camera_hong",
+      "name": "Camera hỏng",
+      "icon": "📷",
+      "value": 120,
+      "rarity": 4,
+      "weight": 0.9,
+      "zones": [
+        5,
+        7
+      ],
+      "components": {
+        "nhua": 1,
+        "linhkien": 4,
+        "thuytinh": 1,
+        "pin": 1
+      }
+    },
+    {
+      "id": "may_in_hong",
+      "name": "Máy in hỏng",
+      "icon": "🖨️",
+      "value": 155,
+      "rarity": 3,
+      "weight": 8,
+      "zones": [
+        5,
+        7
+      ],
+      "components": {
+        "nhua": 7,
+        "linhkien": 5,
+        "dong": 2,
+        "sat": 2
+      }
+    },
+    {
+      "id": "man_hinh_cu",
+      "name": "Màn hình cũ",
+      "icon": "🖥️",
+      "value": 140,
+      "rarity": 3,
+      "weight": 5,
+      "zones": [
+        5,
+        7
+      ],
+      "components": {
+        "nhua": 4,
+        "linhkien": 4,
+        "thuytinh": 2,
+        "dong": 1
+      }
+    },
+    {
+      "id": "pin_mat_troi",
+      "name": "Tấm pin mặt trời",
+      "icon": "☀️",
+      "value": 380,
+      "rarity": 5,
+      "weight": 12,
+      "zones": [
+        7
+      ],
+      "components": {
+        "thuytinh": 6,
+        "nhom": 7,
+        "linhkien": 8,
+        "dong": 3
+      }
+    },
+    {
+      "id": "may_chu_cu",
+      "name": "Máy chủ cũ",
+      "icon": "🗄️",
+      "value": 420,
+      "rarity": 5,
+      "weight": 18,
+      "zones": [
+        7
+      ],
+      "components": {
+        "sat": 10,
+        "linhkien": 12,
+        "dong": 4
+      }
+    },
+    {
+      "id": "robot_do_choi",
+      "name": "Robot đồ chơi hỏng",
+      "icon": "🤖",
+      "value": 105,
+      "rarity": 4,
+      "weight": 1.2,
+      "zones": [
+        4,
+        7
+      ],
+      "components": {
+        "nhua": 2,
+        "linhkien": 3,
+        "pin": 1
+      }
+    },
+    {
+      "id": "may_bay_mo_hinh",
+      "name": "Máy bay mô hình",
+      "icon": "✈️",
+      "value": 92,
+      "rarity": 4,
+      "weight": 0.8,
+      "zones": [
+        7
+      ],
+      "components": {
+        "nhua": 2,
+        "linhkien": 2,
+        "pin": 1
+      }
+    },
+    {
+      "id": "may_quet_ma",
+      "name": "Máy quét mã hỏng",
+      "icon": "📟",
+      "value": 88,
+      "rarity": 3,
+      "weight": 0.7,
+      "zones": [
+        4,
+        7
+      ],
+      "components": {
+        "nhua": 1,
+        "linhkien": 3,
+        "dong": 1
+      }
+    },
+    {
+      "id": "hop_nhac_co",
+      "name": "Hộp nhạc cổ",
+      "icon": "🎶",
+      "value": 260,
+      "rarity": 5,
+      "weight": 1.1,
+      "zones": [
+        2,
+        4,
+        8
+      ],
+      "components": {
+        "go": 2,
+        "sat": 1,
+        "linhkien": 2
+      }
+    },
+    {
+      "id": "may_anh_phim",
+      "name": "Máy ảnh phim",
+      "icon": "📸",
+      "value": 240,
+      "rarity": 5,
+      "weight": 0.9,
+      "zones": [
+        1,
+        4,
+        8
+      ],
+      "components": {
+        "sat": 2,
+        "thuytinh": 2,
+        "linhkien": 2
+      }
+    },
+    {
+      "id": "dong_ho_co",
+      "name": "Đồng hồ cơ",
+      "icon": "⌚",
+      "value": 310,
+      "rarity": 5,
+      "weight": 0.2,
+      "zones": [
+        2,
+        4,
+        7
+      ],
+      "components": {
+        "sat": 1,
+        "linhkien": 3,
+        "thuytinh": 1
+      }
+    }
+  ],
+  "zones": [
+    {
+      "id": 1,
+      "name": "Khu phố cũ",
+      "size": [
+        2100,
+        1300
+      ],
+      "bg": "#dff6ed"
+    },
+    {
+      "id": 2,
+      "name": "Khu chợ",
+      "size": [
+        2200,
+        1350
+      ],
+      "bg": "#fff1d6"
+    },
+    {
+      "id": 3,
+      "name": "Xưởng máy cũ",
+      "size": [
+        2300,
+        1400
+      ],
+      "bg": "#e7edf2"
+    },
+    {
+      "id": 4,
+      "name": "Trường học & thư viện",
+      "size": [
+        2200,
+        1400
+      ],
+      "bg": "#f1ecff"
+    },
+    {
+      "id": 5,
+      "name": "Khu công nghiệp",
+      "size": [
+        2500,
+        1500
+      ],
+      "bg": "#e7efe7"
+    },
+    {
+      "id": 6,
+      "name": "Công viên xanh",
+      "size": [
+        2300,
+        1450
+      ],
+      "bg": "#e2f7df"
+    },
+    {
+      "id": 7,
+      "name": "Trung tâm công nghệ",
+      "size": [
+        2500,
+        1500
+      ],
+      "bg": "#e0f2ff"
+    },
+    {
+      "id": 8,
+      "name": "Bãi biển",
+      "size": [
+        2600,
+        1500
+      ],
+      "bg": "#ddf7ff"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "shared_value",
+      "name": "Kho báu tái chế",
+      "description": "Cả đội thu gom đủ tổng giá trị trước khi hết giờ.",
+      "goalBase": 2200,
+      "minutes": 8
+    },
+    {
+      "id": "material_hunt",
+      "name": "Săn vật liệu",
+      "description": "Cùng tìm đủ các nhóm vật liệu được yêu cầu.",
+      "goalBase": 75,
+      "minutes": 9
+    },
+    {
+      "id": "item_list",
+      "name": "Danh sách bí mật",
+      "description": "Tìm đúng các món trong danh sách chung.",
+      "goalBase": 14,
+      "minutes": 10
+    },
+    {
+      "id": "clean_zone",
+      "name": "Dọn sạch khu vực",
+      "description": "Cả đội thu gom phần lớn đồ trên bản đồ.",
+      "goalBase": 70,
+      "minutes": 8
+    }
+  ]
+}

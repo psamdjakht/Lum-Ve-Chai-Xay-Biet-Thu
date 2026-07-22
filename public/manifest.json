@@ -1,0 +1,14 @@
+{
+  "name": "Xưởng Tái Sinh",
+  "short_name": "Tái Sinh",
+  "description": "Game Web nhẹ nhàng: nhặt đồ, tháo rã, bán, xây căn cứ và chơi cùng bạn bè.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#e8f7ef",
+  "theme_color": "#2f8f6d",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

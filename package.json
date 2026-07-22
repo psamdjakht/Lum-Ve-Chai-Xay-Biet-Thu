@@ -1,0 +1,17 @@
+{
+  "name": "xuong-tai-sinh-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Game Web tiếng Việt dành cho trẻ em: nhặt đồ, tháo rã, bán, xây căn cứ và thử thách online.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "check": "node --check server.js && node --check public/game-data.js && node --check public/game.js && node tools/validate-data.js",
+    "test": "npm run check"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {}
+}
