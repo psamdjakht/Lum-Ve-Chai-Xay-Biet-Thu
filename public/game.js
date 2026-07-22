@@ -2,6 +2,9 @@
   'use strict';
 
   const D = window.GAME_DATA;
+  const ANIMALS = window.ANIMALS_DATA || [{ id:'nv01', name:'Nhân vật', thumb:'', sprite:'' }];
+  const ANIMAL_MAP = Object.fromEntries(ANIMALS.map(a => [a.id, a]));
+  const animalImages = {};
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -38,10 +41,10 @@
     };
   }
 
-  function defaultState(name = 'Nhà tái chế nhỏ', difficulty = 'normal') {
+  function defaultState(name = 'Nhà tái chế nhỏ', difficulty = 'normal', avatar = 'nv01') {
     return {
       version: D.VERSION,
-      profile: { name, difficulty, createdAt: now() },
+      profile: { name, difficulty, avatar: ANIMAL_MAP[avatar] ? avatar : 'nv01', createdAt: now() },
       coin: 260, xp: 0, level: 1, chapter: 1, day: 1,
       materials: { nhua: 3, sat: 3, nhom: 0, dong: 0, go: 5, thuytinh: 0, vai: 0, giay: 0, linhkien: 0, pin: 0, caoSu: 0, gach: 0 },
       storageItems: {}, tripItems: {}, repairedStock: {}, upgrades: [],
@@ -79,6 +82,8 @@
       if (!s.stats) s.stats = emptyStats();
       if (!s.repairedStock) s.repairedStock = {};
       if (!s.settings) s.settings = defaultState().settings;
+      if (!s.profile) return null;
+      if (!ANIMAL_MAP[s.profile.avatar]) s.profile.avatar = 'nv01';
       return s;
     } catch (e) {
       console.warn('Không đọc được save:', e);
@@ -103,10 +108,26 @@
     }
     els.continueBtn.disabled = false;
     const ch = D.CHAPTERS[state.chapter - 1] || D.CHAPTERS.at(-1);
-    els.profileSummary.innerHTML = `<strong>${escapeHtml(state.profile.name)}</strong><span>Chương ${state.chapter}: ${ch.name}</span><div class="summary-stats"><b>⭐ Cấp ${state.level}</b><b>🪙 ${fmt(state.coin)}</b><b>🏗️ ${state.upgrades.length} công trình</b><b>⏱️ ${formatPlaytime(state.stats.playSeconds)}</b></div>`;
+    const av=ANIMAL_MAP[state.profile.avatar]||ANIMALS[0];
+    els.profileSummary.innerHTML = `<div class="profile-heading"><img class="profile-avatar" src="${av.thumb}" alt=""><div><strong>${escapeHtml(state.profile.name)}</strong><span>Chương ${state.chapter}: ${ch.name}</span></div></div><div class="summary-stats"><b>⭐ Cấp ${state.level}</b><b>🪙 ${fmt(state.coin)}</b><b>🏗️ ${state.upgrades.length} công trình</b><b>⏱️ ${formatPlaytime(state.stats.playSeconds)}</b></div>`;
   }
 
   function escapeHtml(s) { return String(s ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+  function avatarPickerHtml(selected='nv01') {
+    return `<div class="avatar-grid">${ANIMALS.map(a=>`<button type="button" class="avatar-option ${a.id===selected?'selected':''}" data-avatar="${a.id}" title="${escapeHtml(a.name)}"><img src="${a.thumb}" alt="${escapeHtml(a.name)}"><span>${escapeHtml(a.name)}</span></button>`).join('')}</div>`;
+  }
+  function bindAvatarPicker(root, initial='nv01') {
+    let selected=ANIMAL_MAP[initial]?initial:'nv01';
+    const buttons=[...root.querySelectorAll('[data-avatar]')];
+    const select=id=>{selected=ANIMAL_MAP[id]?id:selected;buttons.forEach(b=>b.classList.toggle('selected',b.dataset.avatar===selected));};
+    buttons.forEach(b=>b.addEventListener('click',()=>select(b.dataset.avatar)));
+    select(selected);
+    return ()=>selected;
+  }
+  function preloadAnimalImages() {
+    for(const a of ANIMALS){const img=new Image();img.decoding='async';img.src=a.sprite;animalImages[a.id]=img;}
+  }
+  preloadAnimalImages();
   function formatPlaytime(sec) { const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60); return h ? `${h}g ${m}p` : `${m} phút`; }
 
   function switchScreen(name) {
@@ -176,14 +197,16 @@
     const card = modal(`<h2>🌱 Tạo hồ sơ mới</h2><p class="modal-subtitle">Tiến trình được lưu riêng trên thiết bị này.</p>
       <div class="form-row"><div class="field"><label>Tên xưởng hoặc tên người chơi</label><input id="newName" maxlength="24" value="Xưởng của Khang" /></div>
       <div class="field"><label>Mức độ khó</label><select id="newDifficulty"><option value="relax">Thư giãn</option><option value="normal" selected>Tiêu chuẩn</option><option value="challenge">Thử thách</option></select></div></div>
+      <h3>Chọn nhân vật</h3>${avatarPickerHtml('nv01')}
       <div id="difficultyHelp" class="notice">${D.DIFFICULTIES.normal.description}</div>
       <div class="card-actions"><button id="createProfileBtn" class="btn primary">Bắt đầu hành trình</button><button class="btn ghost" data-close>Hủy</button></div>`);
     const select = card.querySelector('#newDifficulty');
+    const getAvatar = bindAvatarPicker(card, 'nv01');
     select.onchange = () => card.querySelector('#difficultyHelp').textContent = D.DIFFICULTIES[select.value].description;
     card.querySelector('[data-close]').onclick = closeModal;
     card.querySelector('#createProfileBtn').onclick = () => {
       const name = card.querySelector('#newName').value.trim() || 'Xưởng nhỏ';
-      state = defaultState(name, select.value); generateDailyOrder(); saveState(true); const inviteRoom=pendingRoomCode; closeModal(); updateHomeSummary(); if(inviteRoom){switchScreen('home');setTimeout(()=>showOnlineModal(inviteRoom),80)}else enterBase(true);
+      state = defaultState(name, select.value, getAvatar()); generateDailyOrder(); saveState(true); const inviteRoom=pendingRoomCode; closeModal(); updateHomeSummary(); if(inviteRoom){switchScreen('home');setTimeout(()=>showOnlineModal(inviteRoom),80)}else enterBase(true);
     };
   }
 
@@ -199,9 +222,9 @@
   function createBaseWorld() {
     return {
       width: 1800, height: 1200, bg: '#dff4e8', obstacles: [
-        { x:220,y:150,w:500,h:320,type:'building',label:'Nhà kho' },
-        { x:1010,y:140,w:420,h:280,type:'building',label:'Xưởng' },
-        { x:1020,y:680,w:410,h:270,type:'building',label:'Gian hàng' },
+        { x:220,y:150,w:500,h:320,type:'building',style:'warehouse',label:'Nhà kho' },
+        { x:1010,y:140,w:420,h:280,type:'building',style:'factory',label:'Xưởng' },
+        { x:1020,y:680,w:410,h:270,type:'building',style:'shop',label:'Gian hàng' },
         { x:200,y:760,w:330,h:230,type:'garden',label:'Vườn xanh' }
       ],
       stations: [
@@ -231,15 +254,46 @@
   }
   function randomChoice(arr, rng) { return arr[Math.floor(rng() * arr.length)]; }
 
+  function zoneTheme(zoneId) {
+    const themes = {
+      1:{styles:['house','house','garage','shop'],labels:['Nhà dân','Nhà nhỏ','Tiệm sửa đồ','Cửa hàng cũ'],props:['tree','garden','crate']},
+      2:{styles:['market','shop','market','warehouse'],labels:['Sạp chợ','Quầy tạp hóa','Nhà lồng chợ','Kho hàng'],props:['crate','garden','tree']},
+      3:{styles:['factory','warehouse','garage','factory'],labels:['Xưởng cơ khí','Kho phụ tùng','Nhà máy nhỏ','Xưởng máy'],props:['crate','mud','crate']},
+      4:{styles:['school','library','house','school'],labels:['Trường học','Thư viện','Nhà giáo viên','Phòng học'],props:['tree','garden','tree']},
+      5:{styles:['factory','warehouse','factory','office'],labels:['Nhà máy','Kho công nghiệp','Xưởng lắp ráp','Văn phòng'],props:['mud','crate','pond']},
+      6:{styles:['pavilion','house','shop','pavilion'],labels:['Nhà sinh hoạt','Nhà dân','Quầy nước','Chòi công viên'],props:['garden','tree','pond']},
+      7:{styles:['tech','office','tech','warehouse'],labels:['Trung tâm công nghệ','Văn phòng','Phòng nghiên cứu','Kho thiết bị'],props:['tree','pond','crate']},
+      8:{styles:['beach','cafe','house','beach'],labels:['Chòi biển','Quán nước','Nhà ven biển','Trạm cứu hộ'],props:['pond','tree','garden']}
+    };
+    return themes[zoneId] || themes[1];
+  }
+  function createZoneObstacles(z, rng) {
+    const obs=[], theme=zoneTheme(z.id), roadY=z.size[1]/2;
+    for(let row=0;row<2;row++){
+      let x=300+rng()*80, idx=row*3;
+      while(x<z.size[0]-250){
+        const w=220+rng()*120,h=150+rng()*70;
+        const y=row===0?80+rng()*70:roadY+155+rng()*65;
+        obs.push({x,y,w,h,type:'building',style:theme.styles[idx%theme.styles.length],label:theme.labels[idx%theme.labels.length]});
+        x+=w+75+rng()*95;idx++;
+      }
+    }
+    const propCount=8+z.id;
+    for(let i=0;i<propCount;i++){
+      const type=theme.props[Math.floor(rng()*theme.props.length)];
+      const w=type==='tree'?80+rng()*60:type==='crate'?70+rng()*80:120+rng()*180;
+      const h=type==='tree'?80+rng()*60:type==='crate'?60+rng()*70:85+rng()*130;
+      let x,y,tries=0;
+      do{x=220+rng()*(z.size[0]-w-320);y=80+rng()*(z.size[1]-h-160);tries++;}
+      while(tries<45&&(Math.abs((y+h/2)-roadY)<125||obs.some(o=>pointInRect(x+w/2,y+h/2,o,45))));
+      obs.push({x,y,w,h,type,label:''});
+    }
+    return obs;
+  }
   function createZoneWorld(zoneId) {
     const z = D.ZONES.find(x=>x.id===zoneId);
     const rng = seededRandom(state.day * 991 + zoneId * 177 + state.stats.trips * 13);
-    const obstacles = [];
-    const countObs = 14 + zoneId * 2;
-    for (let i=0;i<countObs;i++) {
-      const w = 100 + rng()*220, h = 80 + rng()*160;
-      obstacles.push({ x:120+rng()*(z.size[0]-w-240), y:120+rng()*(z.size[1]-h-240), w,h, type: rng()>.65?'mud':'block', label:'' });
-    }
+    const obstacles = createZoneObstacles(z, rng);
     const pool = D.ITEMS.filter(it => it.zones.includes(zoneId));
     const spawnFactor = getDifficulty().spawn;
     const spawnCount = Math.round((44 + zoneId * 8) * spawnFactor);
@@ -574,17 +628,20 @@
   }
 
   function showSettings(){
-    const card=modal(`<h2>⚙️ Cài đặt & dữ liệu</h2><div class="form-row"><div class="field"><label>Mức độ khó</label><select id="difficultySelect">${Object.entries(D.DIFFICULTIES).map(([id,x])=>`<option value="${id}" ${state?.profile?.difficulty===id?'selected':''}>${x.name}</option>`).join('')}</select></div><div class="field"><label>Tự động lưu</label><select id="autoSaveSelect"><option value="1" ${state?.settings?.autoSave!==false?'selected':''}>Bật</option><option value="0" ${state?.settings?.autoSave===false?'selected':''}>Tắt</option></select></div></div><div id="difficultyDescription" class="notice">${state?getDifficulty().description:'Tạo hồ sơ trước.'}</div><h3>Sao lưu tiến trình</h3><div class="card-actions"><button id="exportSave" class="btn secondary">⬇ Xuất file save</button><button id="importSave" class="btn accent">⬆ Nhập file save</button><input id="importFile" type="file" accept="application/json" hidden><button id="resetSave" class="btn danger">Xóa hồ sơ</button></div><footer class="inline-footer">Save mặc định nằm trong trình duyệt. Nên xuất file định kỳ nếu đổi điện thoại hoặc xóa dữ liệu trình duyệt.</footer>`);
+    const currentAvatar=state?.profile?.avatar||'nv01';
+    const card=modal(`<h2>⚙️ Cài đặt & dữ liệu</h2><div class="form-row"><div class="field"><label>Mức độ khó</label><select id="difficultySelect">${Object.entries(D.DIFFICULTIES).map(([id,x])=>`<option value="${id}" ${state?.profile?.difficulty===id?'selected':''}>${x.name}</option>`).join('')}</select></div><div class="field"><label>Tự động lưu</label><select id="autoSaveSelect"><option value="1" ${state?.settings?.autoSave!==false?'selected':''}>Bật</option><option value="0" ${state?.settings?.autoSave===false?'selected':''}>Tắt</option></select></div></div><div id="difficultyDescription" class="notice">${state?getDifficulty().description:'Tạo hồ sơ trước.'}</div><h3>Nhân vật đang dùng</h3>${avatarPickerHtml(currentAvatar)}<div class="card-actions"><button id="saveAvatar" class="btn primary">Lưu nhân vật</button></div><h3>Sao lưu tiến trình</h3><div class="card-actions"><button id="exportSave" class="btn secondary">⬇ Xuất file save</button><button id="importSave" class="btn accent">⬆ Nhập file save</button><input id="importFile" type="file" accept="application/json" hidden><button id="resetSave" class="btn danger">Xóa hồ sơ</button></div><footer class="inline-footer">Save mặc định nằm trong trình duyệt. Nên xuất file định kỳ nếu đổi điện thoại hoặc xóa dữ liệu trình duyệt.</footer>`);
     if(!state)return;
+    const getAvatar=bindAvatarPicker(card,currentAvatar);
     card.querySelector('#difficultySelect').onchange=e=>{state.profile.difficulty=e.target.value;card.querySelector('#difficultyDescription').textContent=D.DIFFICULTIES[e.target.value].description;saveState(true)};
     card.querySelector('#autoSaveSelect').onchange=e=>{state.settings.autoSave=e.target.value==='1';saveState(true)};
+    card.querySelector('#saveAvatar').onclick=()=>{state.profile.avatar=getAvatar();saveState(true);updateHomeSummary();toast(`Đã chọn ${ANIMAL_MAP[state.profile.avatar]?.name||'nhân vật'}.`)};
     card.querySelector('#exportSave').onclick=exportSave;
     card.querySelector('#importSave').onclick=()=>card.querySelector('#importFile').click();
     card.querySelector('#importFile').onchange=importSave;
     card.querySelector('#resetSave').onclick=confirmReset;
   }
   function exportSave(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`xuong-tai-sinh-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href)}
-  function importSave(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const s=JSON.parse(r.result);if(!s.profile||!s.materials)throw new Error('Sai định dạng');state=s;if(!state.stats)state.stats=emptyStats();saveState(true);closeModal();updateHomeSummary();toast('Đã nhập tiến trình.')}catch{alert('File save không hợp lệ.')}};r.readAsText(f)}
+  function importSave(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const s=JSON.parse(r.result);if(!s.profile||!s.materials)throw new Error('Sai định dạng');state=s;if(!state.stats)state.stats=emptyStats();if(!state.settings)state.settings=defaultState().settings;if(!ANIMAL_MAP[state.profile.avatar])state.profile.avatar='nv01';saveState(true);closeModal();updateHomeSummary();toast('Đã nhập tiến trình.')}catch{alert('File save không hợp lệ.')}};r.readAsText(f)}
   function confirmReset(){if(confirm('Xóa toàn bộ tiến trình trên thiết bị này? Hành động không thể hoàn tác.')){localStorage.removeItem(SAVE_KEY);state=null;closeModal();updateHomeSummary();switchScreen('home')}}
 
   // ----- Online -----
@@ -615,8 +672,8 @@
       if(msg.type==='complete'){this.snapshot=msg.snapshot;if(!this.rewarded){this.rewarded=true;completeOnlineReward(msg.reward||500)}showOnlineResult(true,msg);}
       if(msg.type==='expired'){this.snapshot=msg.snapshot;showOnlineResult(false,msg);}
     }
-    async create(name,challenge,zone){if(!this.connected)await this.connect();this.send('create',{name,challenge,zone});}
-    async join(name,roomCode){if(!this.connected)await this.connect();this.send('join',{name,roomCode});}
+    async create(name,challenge,zone,avatar){if(!this.connected)await this.connect();this.send('create',{name,challenge,zone,avatar});}
+    async join(name,roomCode,avatar){if(!this.connected)await this.connect();this.send('join',{name,roomCode,avatar});}
     renderLobby(){renderOnlineLobby(this)}
   }
 
@@ -626,15 +683,15 @@
     const card=modal(`<h2>👥 Chơi cùng bạn bè</h2><p class="modal-subtitle">Tạo phòng rồi gửi đường link. Từ 1–8 người cùng thu gom; không đánh nhau và không chat tự do.</p><div id="onlineContent"><div class="online-lobby"><div class="online-panel"><h3>Tạo phòng mới</h3><div class="field"><label>Tên hiển thị</label><input id="hostName" maxlength="18" value="${escapeHtml(state.profile.name.slice(0,18))}"></div><div class="field"><label>Thử thách</label><select id="challengeSelect">${D.ONLINE_CHALLENGES.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></div><div class="field"><label>Khu vực</label><select id="onlineZone">${D.ZONES.filter(z=>z.id<=state.chapter).map(z=>`<option value="${z.id}">${z.name}</option>`).join('')}</select></div><button id="createRoomBtn" class="btn primary">Tạo phòng</button></div><div class="online-panel"><h3>Vào phòng bằng mã</h3><div class="field"><label>Tên hiển thị</label><input id="joinName" maxlength="18" value="${escapeHtml(state.profile.name.slice(0,18))}"></div><div class="field"><label>Mã phòng</label><input id="roomCodeInput" maxlength="6" value="${escapeHtml(roomCode)}" style="text-transform:uppercase;letter-spacing:4px"></div><button id="joinRoomBtn" class="btn accent">Vào phòng</button></div></div><div class="notice" style="margin-top:14px">Bản online cần chạy trên Render hoặc máy chủ Node.js. GitHub Pages chỉ chạy phần chơi cá nhân.</div></div>`);
     online.modalCard=card;
     modalCloser=()=>{if(online&&mode!=='online'){try{online.ws?.close()}catch{}online=null;}};
-    card.querySelector('#createRoomBtn').onclick=async()=>{const b=card.querySelector('#createRoomBtn');b.disabled=true;b.textContent='Đang tạo...';try{await online.create(card.querySelector('#hostName').value.trim()||'Người chơi',card.querySelector('#challengeSelect').value,Number(card.querySelector('#onlineZone').value))}catch(e){toast(e.message);b.disabled=false;b.textContent='Tạo phòng'}};
-    card.querySelector('#joinRoomBtn').onclick=async()=>{const code=card.querySelector('#roomCodeInput').value.trim().toUpperCase();if(!code)return toast('Nhập mã phòng.');const b=card.querySelector('#joinRoomBtn');b.disabled=true;b.textContent='Đang vào...';try{await online.join(card.querySelector('#joinName').value.trim()||'Người chơi',code)}catch(e){toast(e.message);b.disabled=false;b.textContent='Vào phòng'}};
+    card.querySelector('#createRoomBtn').onclick=async()=>{const b=card.querySelector('#createRoomBtn');b.disabled=true;b.textContent='Đang tạo...';try{await online.create(card.querySelector('#hostName').value.trim()||'Người chơi',card.querySelector('#challengeSelect').value,Number(card.querySelector('#onlineZone').value),state.profile.avatar)}catch(e){toast(e.message);b.disabled=false;b.textContent='Tạo phòng'}};
+    card.querySelector('#joinRoomBtn').onclick=async()=>{const code=card.querySelector('#roomCodeInput').value.trim().toUpperCase();if(!code)return toast('Nhập mã phòng.');const b=card.querySelector('#joinRoomBtn');b.disabled=true;b.textContent='Đang vào...';try{await online.join(card.querySelector('#joinName').value.trim()||'Người chơi',code,state.profile.avatar)}catch(e){toast(e.message);b.disabled=false;b.textContent='Vào phòng'}};
     pendingRoomCode='';
   }
 
   function renderOnlineLobby(client){
     if(!client.snapshot||!client.modalCard)return;const s=client.snapshot;const content=client.modalCard.querySelector('#onlineContent');if(!content)return;
     const link=`${location.origin}${location.pathname}?room=${client.room}`;
-    content.innerHTML=`<div class="online-lobby"><div class="online-panel"><h3>Phòng của bạn</h3><div class="room-code">${client.room}</div><p>${D.ONLINE_CHALLENGES.find(c=>c.id===s.challenge)?.description||''}</p><div class="card-actions"><button id="copyLinkLobby" class="btn secondary">🔗 Sao chép link mời</button>${client.host?`<button id="startRoomBtn" class="btn primary" ${s.players.length?'':'disabled'}>Bắt đầu thử thách</button>`:''}</div></div><div class="online-panel"><h3>Người chơi (${s.players.length}/8)</h3><div class="player-list">${s.players.map(p=>`<div class="player-row"><span><i class="status-dot"></i>${escapeHtml(p.name)}</span>${p.id===s.hostId?'<b>Chủ phòng</b>':''}</div>`).join('')}</div><div class="notice">Có thể bắt đầu với 1 người để tập luyện. Gửi link để người khác vào cùng.</div></div></div>`;
+    content.innerHTML=`<div class="online-lobby"><div class="online-panel"><h3>Phòng của bạn</h3><div class="room-code">${client.room}</div><p>${D.ONLINE_CHALLENGES.find(c=>c.id===s.challenge)?.description||''}</p><div class="card-actions"><button id="copyLinkLobby" class="btn secondary">🔗 Sao chép link mời</button>${client.host?`<button id="startRoomBtn" class="btn primary" ${s.players.length?'':'disabled'}>Bắt đầu thử thách</button>`:''}</div></div><div class="online-panel"><h3>Người chơi (${s.players.length}/8)</h3><div class="player-list">${s.players.map(p=>`<div class="player-row"><span class="player-ident"><img src="${ANIMAL_MAP[p.avatar]?.thumb||ANIMALS[0].thumb}" alt=""><i class="status-dot"></i>${escapeHtml(p.name)}</span>${p.id===s.hostId?'<b>Chủ phòng</b>':''}</div>`).join('')}</div><div class="notice">Có thể bắt đầu với 1 người để tập luyện. Gửi link để người khác vào cùng.</div></div></div>`;
     content.querySelector('#copyLinkLobby').onclick=()=>copyText(link,'Đã sao chép link phòng.');
     content.querySelector('#startRoomBtn')?.addEventListener('click',()=>client.send('start'));
   }
@@ -675,7 +732,7 @@
     if(screen!=='game'||!world)return;
     if(mode==='expedition'){tripSeconds+=(dt);tripTimeRemaining-=dt;if(tripTimeRemaining<=0){tripTimeRemaining=0;returnToBase(true);return}}
     if(mode==='online'&&online?.snapshot?.endsAt)tripTimeRemaining=Math.max(0,(online.snapshot.endsAt-now())/1000);
-    const input=getMoveInput();let speed=210*getUpgradeEffects().speed;
+    const input=getMoveInput();player.moving=Math.hypot(input.x,input.y)>.05;let speed=210*getUpgradeEffects().speed;
     if(player.sprint||keys.ShiftLeft||keys.ShiftRight){speed*=1.45}
     let nx=player.x+input.x*speed*dt,ny=player.y+input.y*speed*dt;
     nx=clamp(nx,30,world.width-30);ny=clamp(ny,30,world.height-30);
@@ -700,23 +757,68 @@
     if(screen!=='game'||!world)return;const {w,h}=viewSize();ctx.clearRect(0,0,w,h);ctx.fillStyle=world.bg||'#dff6ed';ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(-camera.x,-camera.y);
     drawGround(world);drawObstacles(world.obstacles||[]);if(mode==='base')drawBaseDetails();
     const list=mode==='online'?(online?.snapshot?.items||[]):world.items||[];for(const wi of list)if(!wi.collected)drawWorldItem(wi);
-    if(mode==='online')drawOnlinePlayers();else drawPlayer(player,'#2f8f6d',state?.profile?.name||'Bạn');ctx.restore();drawMinimap();
+    if(mode==='online')drawOnlinePlayers();else drawPlayer(player,'#2f8f6d',state?.profile?.name||'Bạn',state?.profile?.avatar||'nv01');ctx.restore();drawMinimap();
   }
   function drawGround(w){
-    ctx.fillStyle=w.bg||'#dff6ed';ctx.fillRect(0,0,w.width,w.height);ctx.strokeStyle='rgba(47,143,109,.08)';ctx.lineWidth=1;
-    for(let x=0;x<w.width;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,w.height);ctx.stroke()}for(let y=0;y<w.height;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w.width,y);ctx.stroke()}
-    if(mode!=='base'){ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(0,w.height/2-90,w.width,180);ctx.fillStyle='rgba(130,130,130,.14)';for(let x=20;x<w.width;x+=100)ctx.fillRect(x,w.height/2-3,55,6)}
+    ctx.fillStyle=w.bg||'#dff6ed';ctx.fillRect(0,0,w.width,w.height);
+    ctx.strokeStyle='rgba(47,143,109,.055)';ctx.lineWidth=1;
+    for(let x=0;x<w.width;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,w.height);ctx.stroke()}
+    for(let y=0;y<w.height;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w.width,y);ctx.stroke()}
+    if(mode!=='base'){
+      const roadY=w.height/2-92;
+      ctx.fillStyle='rgba(255,255,255,.36)';ctx.fillRect(0,roadY-18,w.width,216);
+      ctx.fillStyle='#bed0c9';ctx.fillRect(0,roadY,w.width,180);
+      ctx.fillStyle='rgba(255,255,255,.72)';ctx.fillRect(0,roadY+11,w.width,7);ctx.fillRect(0,roadY+162,w.width,7);
+      ctx.fillStyle='rgba(255,255,255,.66)';for(let x=25;x<w.width;x+=125)ctx.fillRect(x,roadY+86,68,7);
+    }
   }
   function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
-  function drawObstacles(obs){for(const o of obs){if(o.type==='mud'){roundRect(o.x,o.y,o.w,o.h,28,'rgba(145,113,75,.28)');ctx.fillStyle='rgba(104,78,49,.18)';for(let i=0;i<5;i++)ctx.fillRect(o.x+15+i*o.w/5,o.y+o.h*.45,25,7)}else if(o.type==='garden'){roundRect(o.x,o.y,o.w,o.h,24,'#acd990','#6da874');for(let i=0;i<8;i++){ctx.font='28px serif';ctx.fillText(i%2?'🌼':'🌳',o.x+20+(i%4)*75,o.y+55+Math.floor(i/4)*95)}}else{roundRect(o.x,o.y,o.w,o.h,18,o.type==='building'?'#f5dca2':'#b8cbbf','#759987');if(o.type==='building'){ctx.fillStyle='#8b6a4b';ctx.fillRect(o.x+o.w*.42,o.y+o.h-70,70,70);ctx.font='bold 22px sans-serif';ctx.fillStyle='#4f5f54';ctx.fillText(o.label||'',o.x+20,o.y+38)}}}}
+  function drawBuilding(o){
+    const palette={
+      house:['#ffe4b5','#d96f5f'],shop:['#ffe1a8','#f09a4a'],market:['#ffd49b','#d75b68'],factory:['#cbd4da','#72838f'],warehouse:['#ded2bf','#907a64'],garage:['#d7dfda','#6e847a'],
+      school:['#f4dfb8','#b85e55'],library:['#ead9c9','#85614d'],pavilion:['#d8efcf','#5ca175'],tech:['#dceeff','#4b8ed3'],office:['#d9e5e8','#6a818c'],beach:['#fff1c8','#42a5b5'],cafe:['#ffddc2','#ef8d73']
+    };
+    const [body,roof]=palette[o.style]||palette.house;
+    ctx.save();
+    ctx.fillStyle='rgba(35,65,55,.18)';ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h+14,o.w*.47,22,0,0,Math.PI*2);ctx.fill();
+    roundRect(o.x,o.y+35,o.w,o.h-35,15,body,'rgba(75,100,90,.35)');
+    ctx.beginPath();ctx.moveTo(o.x-12,o.y+55);ctx.lineTo(o.x+o.w/2,o.y-20);ctx.lineTo(o.x+o.w+12,o.y+55);ctx.lineTo(o.x+o.w-8,o.y+78);ctx.lineTo(o.x+8,o.y+78);ctx.closePath();ctx.fillStyle=roof;ctx.fill();ctx.strokeStyle='rgba(90,55,45,.28)';ctx.stroke();
+    const winY=o.y+95,winW=Math.max(30,Math.min(52,o.w*.16));
+    for(let i=0;i<2;i++){const wx=o.x+30+i*(o.w-winW-60);roundRect(wx,winY,winW,38,7,'#bce6f1','#668f99');ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(wx+winW/2-2,winY+2,4,34)}
+    const doorW=Math.max(42,Math.min(62,o.w*.2));roundRect(o.x+o.w/2-doorW/2,o.y+o.h-72,doorW,72,9,'#8d694f','#664b39');ctx.fillStyle='#f5cf63';ctx.beginPath();ctx.arc(o.x+o.w/2+doorW*.28,o.y+o.h-36,3,0,Math.PI*2);ctx.fill();
+    if(o.style==='shop'||o.style==='market'||o.style==='cafe'){ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(o.x+18,o.y+61,o.w-36,24);ctx.fillStyle=roof;for(let i=0;i<6;i++)ctx.fillRect(o.x+22+i*(o.w-44)/6,o.y+61,(o.w-44)/12,24)}
+    if(o.style==='factory'||o.style==='warehouse'){ctx.fillStyle='#697b83';ctx.fillRect(o.x+o.w-55,o.y-12,25,58);ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.arc(o.x+o.w-42,o.y-20,13,0,Math.PI*2);ctx.fill()}
+    ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#35574d';ctx.fillText(o.label||'',o.x+o.w/2,o.y+o.h+36);ctx.textAlign='left';ctx.restore();
+  }
+  function drawObstacles(obs){
+    for(const o of obs){
+      if(o.type==='building'){drawBuilding(o);continue;}
+      if(o.type==='mud'){roundRect(o.x,o.y,o.w,o.h,28,'rgba(145,113,75,.30)');ctx.fillStyle='rgba(104,78,49,.18)';for(let i=0;i<5;i++)ctx.fillRect(o.x+15+i*o.w/5,o.y+o.h*.45,25,7);continue;}
+      if(o.type==='garden'){roundRect(o.x,o.y,o.w,o.h,24,'#acd990','#6da874');for(let i=0;i<8;i++){ctx.font='28px serif';ctx.fillText(i%2?'🌼':'🌳',o.x+20+(i%4)*Math.max(50,o.w/4),o.y+45+Math.floor(i/4)*Math.max(55,o.h/2))}continue;}
+      if(o.type==='tree'){ctx.fillStyle='rgba(34,75,56,.16)';ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h*.83,o.w*.4,o.h*.18,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#7b5a3b';ctx.fillRect(o.x+o.w*.46,o.y+o.h*.48,o.w*.09,o.h*.42);for(const [dx,dy,r] of [[.33,.34,.28],[.62,.34,.28],[.48,.18,.30]]){ctx.beginPath();ctx.arc(o.x+o.w*dx,o.y+o.h*dy,Math.min(o.w,o.h)*r,0,Math.PI*2);ctx.fillStyle='#68b77e';ctx.fill()}continue;}
+      if(o.type==='pond'){roundRect(o.x,o.y,o.w,o.h,38,'#8fd4e9','#61a9bf');ctx.strokeStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(o.x+o.w*.35,o.y+o.h*.48,18,0,Math.PI);ctx.stroke();ctx.font='22px serif';ctx.fillText('🪷',o.x+o.w*.68,o.y+o.h*.58);continue;}
+      if(o.type==='crate'){roundRect(o.x,o.y,o.w,o.h,9,'#b98a59','#795936');ctx.strokeStyle='rgba(90,55,30,.5)';ctx.beginPath();ctx.moveTo(o.x+10,o.y+10);ctx.lineTo(o.x+o.w-10,o.y+o.h-10);ctx.moveTo(o.x+o.w-10,o.y+10);ctx.lineTo(o.x+10,o.y+o.h-10);ctx.stroke();continue;}
+      roundRect(o.x,o.y,o.w,o.h,18,'#b8cbbf','#759987');
+    }
+  }
   function drawBaseDetails(){
     for(const s of world.stations){const pulse=4+Math.sin(performance.now()/400+s.x)*3;ctx.beginPath();ctx.arc(s.x,s.y,34+pulse,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fill();ctx.font='36px serif';ctx.textAlign='center';ctx.fillText(s.icon,s.x,s.y+12);ctx.font='bold 12px sans-serif';ctx.fillStyle='#294d40';ctx.fillText(s.name,s.x,s.y+55)}ctx.textAlign='left';
-    // Biểu diễn mức phát triển căn cứ
     const progress=state.upgrades.length;ctx.font='32px serif';for(let i=0;i<Math.min(12,progress);i++)ctx.fillText(['🌱','🪴','📦','🔧','🧱','♻️'][i%6],350+(i%6)*50,675+Math.floor(i/6)*48);
   }
-  function drawWorldItem(wi){const i=D.ITEM_MAP[wi.itemId];if(!i)return;const bob=Math.sin(performance.now()/400+(wi.phase||0))*3;if(wi.sparkle||i.rarity>=4){ctx.beginPath();ctx.arc(wi.x,wi.y,30+Math.sin(performance.now()/300)*4,0,Math.PI*2);ctx.fillStyle='rgba(255,222,110,.32)';ctx.fill()}ctx.font='30px serif';ctx.textAlign='center';ctx.fillText(i.icon,wi.x,wi.y+bob+10);ctx.font='bold 10px sans-serif';ctx.fillStyle='rgba(25,53,45,.82)';ctx.fillText(i.name,wi.x,wi.y+31);ctx.textAlign='left'}
-  function drawPlayer(p,color,name){ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.facing||1,1);ctx.fillStyle='rgba(0,0,0,.14)';ctx.beginPath();ctx.ellipse(0,20,22,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffe0bd';ctx.beginPath();ctx.arc(0,-18,14,0,Math.PI*2);ctx.fill();ctx.fillStyle='#334f46';ctx.fillRect(4,-21,3,3);ctx.restore();ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#23473a';ctx.fillText(name,p.x,p.y-40);ctx.textAlign='left'}
-  function drawOnlinePlayers(){const players=online?.snapshot?.players||[];const colors=['#2f8f6d','#548cff','#ef8e5c','#a66dd4','#d9a624','#e6678b','#49a8a8','#7a8c55'];for(let i=0;i<players.length;i++){const p=players[i];if(p.id===online.playerId){drawPlayer(player,colors[i],p.name+' (Bạn)')}else drawPlayer(p,colors[i],p.name)}}
+  function drawWorldItem(wi){
+    const i=D.ITEM_MAP[wi.itemId];if(!i)return;const bob=Math.sin(performance.now()/400+(wi.phase||0))*3;
+    if(wi.sparkle||i.rarity>=4){ctx.beginPath();ctx.arc(wi.x,wi.y,30+Math.sin(performance.now()/300)*4,0,Math.PI*2);ctx.fillStyle='rgba(255,222,110,.32)';ctx.fill()}
+    ctx.font='30px serif';ctx.textAlign='center';ctx.fillText(i.icon,wi.x,wi.y+bob+10);
+    const near=Math.hypot(player.x-wi.x,player.y-wi.y)<175;
+    if(near||wi.sparkle){ctx.font='bold 10px sans-serif';ctx.fillStyle='rgba(25,53,45,.88)';ctx.fillText(i.name,wi.x,wi.y+31)}ctx.textAlign='left';
+  }
+  function drawPlayer(p,color,name,avatarId){
+    const id=ANIMAL_MAP[avatarId]?avatarId:'nv01',img=animalImages[id];const moving=Boolean(p.moving);const bob=moving?Math.sin(performance.now()/90+(p.x+p.y)*.01)*2:0;
+    ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(0,24,29,10,0,0,Math.PI*2);ctx.fill();ctx.scale(p.facing||1,1);
+    if(img&&img.complete&&img.naturalWidth){ctx.drawImage(img,-48,-61+bob,96,96)}else{ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.fill()}
+    ctx.restore();ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#23473a';ctx.fillText(name,p.x,p.y-56);ctx.textAlign='left';
+  }
+  function drawOnlinePlayers(){const players=online?.snapshot?.players||[];const colors=['#2f8f6d','#548cff','#ef8e5c','#a66dd4','#d9a624','#e6678b','#49a8a8','#7a8c55'];for(let i=0;i<players.length;i++){const p=players[i];if(p.id===online.playerId){drawPlayer(player,colors[i],p.name+' (Bạn)',p.avatar||state.profile.avatar)}else drawPlayer(p,colors[i],p.name,p.avatar)}}
   function drawMinimap(){const {w,h}=viewSize();const mw=130,mh=82,x=w-mw-14,y=h-mh-12;ctx.save();ctx.globalAlpha=.82;roundRect(x,y,mw,mh,12,'#ffffff','rgba(47,143,109,.4)');ctx.fillStyle='#8fc9ad';ctx.fillRect(x+8,y+8,mw-16,mh-16);const px=x+8+(player.x/world.width)*(mw-16),py=y+8+(player.y/world.height)*(mh-16);ctx.fillStyle='#173e31';ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fill();ctx.restore()}
   function loop(t){const dt=Math.min(.05,(t-lastFrame)/1000);lastFrame=t;update(dt);draw();requestAnimationFrame(loop)}
 

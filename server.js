@@ -47,7 +47,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (url.pathname === '/health') {
     commonHeaders(res); res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    return res.end(JSON.stringify({ ok: true, rooms: rooms.size, version: '1.0.0' }));
+    return res.end(JSON.stringify({ ok: true, rooms: rooms.size, version: '1.1.0' }));
   }
   let pathname;
   try { pathname = decodeURIComponent(url.pathname); } catch { pathname = '/'; }
@@ -141,6 +141,7 @@ function broadcast(room, payload, exceptId = null) {
   for (const p of room.players.values()) if (p.id !== exceptId) safeSend(p.ws, payload);
 }
 function cleanName(name) { return String(name || 'Người chơi').replace(/[<>\n\r]/g, '').trim().slice(0, 18) || 'Người chơi'; }
+function safeAvatar(id) { return /^nv(?:0[1-9]|1[0-9]|2[0-2])$/.test(String(id || '')) ? String(id) : 'nv01'; }
 function makeCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   for (let tries = 0; tries < 50; tries++) {
@@ -153,13 +154,44 @@ function makeId() { return Math.random().toString(36).slice(2, 10) + Date.now().
 function rngFactory(seed) { let x = Math.sin(seed) * 10000; return () => { x = Math.sin(x) * 10000; return x - Math.floor(x); }; }
 function pointInRect(x, y, r, pad = 0) { return x > r.x - pad && x < r.x + r.w + pad && y > r.y - pad && y < r.y + r.h + pad; }
 
+function zoneTheme(zoneId) {
+  const themes = {
+    1:{styles:['house','house','garage','shop'],labels:['Nhà dân','Nhà nhỏ','Tiệm sửa đồ','Cửa hàng cũ'],props:['tree','garden','crate']},
+    2:{styles:['market','shop','market','warehouse'],labels:['Sạp chợ','Quầy tạp hóa','Nhà lồng chợ','Kho hàng'],props:['crate','garden','tree']},
+    3:{styles:['factory','warehouse','garage','factory'],labels:['Xưởng cơ khí','Kho phụ tùng','Nhà máy nhỏ','Xưởng máy'],props:['crate','mud','crate']},
+    4:{styles:['school','library','house','school'],labels:['Trường học','Thư viện','Nhà giáo viên','Phòng học'],props:['tree','garden','tree']},
+    5:{styles:['factory','warehouse','factory','office'],labels:['Nhà máy','Kho công nghiệp','Xưởng lắp ráp','Văn phòng'],props:['mud','crate','pond']},
+    6:{styles:['pavilion','house','shop','pavilion'],labels:['Nhà sinh hoạt','Nhà dân','Quầy nước','Chòi công viên'],props:['garden','tree','pond']},
+    7:{styles:['tech','office','tech','warehouse'],labels:['Trung tâm công nghệ','Văn phòng','Phòng nghiên cứu','Kho thiết bị'],props:['tree','pond','crate']},
+    8:{styles:['beach','cafe','house','beach'],labels:['Chòi biển','Quán nước','Nhà ven biển','Trạm cứu hộ'],props:['pond','tree','garden']}
+  };
+  return themes[zoneId] || themes[1];
+}
+function makeZoneObstacles(zone, rng) {
+  const [width,height]=zone.size, obs=[], theme=zoneTheme(zone.id), roadY=height/2;
+  for(let row=0;row<2;row++){
+    let x=300+rng()*80,idx=row*3;
+    while(x<width-250){
+      const w=220+rng()*120,h=150+rng()*70,y=row===0?80+rng()*70:roadY+155+rng()*65;
+      obs.push({x,y,w,h,type:'building',style:theme.styles[idx%theme.styles.length],label:theme.labels[idx%theme.labels.length]});
+      x+=w+75+rng()*95;idx++;
+    }
+  }
+  const propCount=8+zone.id;
+  for(let i=0;i<propCount;i++){
+    const type=theme.props[Math.floor(rng()*theme.props.length)];
+    const w=type==='tree'?80+rng()*60:type==='crate'?70+rng()*80:120+rng()*180;
+    const h=type==='tree'?80+rng()*60:type==='crate'?60+rng()*70:85+rng()*130;
+    let x,y,tries=0;
+    do{x=220+rng()*(width-w-320);y=80+rng()*(height-h-160);tries++;}
+    while(tries<45&&(Math.abs((y+h/2)-roadY)<125||obs.some(o=>pointInRect(x+w/2,y+h/2,o,45))));
+    obs.push({x,y,w,h,type,label:''});
+  }
+  return obs;
+}
 function makeWorld(zoneId, playerCount, challengeId) {
   const zone = ZONE_MAP[zoneId] || ZONE_MAP[1]; const [width, height] = zone.size;
-  const rng = rngFactory(Date.now() + zoneId * 131 + playerCount * 17); const obstacles = [];
-  for (let i = 0; i < 17 + zoneId; i++) {
-    const w = 90 + rng() * 190, h = 75 + rng() * 150;
-    obstacles.push({ x: 130 + rng() * (width - w - 260), y: 120 + rng() * (height - h - 240), w, h, type: rng() > .68 ? 'mud' : 'block' });
-  }
+  const rng = rngFactory(Date.now() + zoneId * 131 + playerCount * 17); const obstacles = makeZoneObstacles(zone,rng);
   const pool = ONLINE_DATA.items.filter(i => i.zones.includes(zoneId)); const itemCount = Math.min(150, 78 + playerCount * 14); const items = [];
   while (items.length < itemCount) {
     const roll = rng(), maxRarity = roll < .60 ? 2 : roll < .86 ? 3 : roll < .97 ? 4 : 5;
@@ -181,7 +213,7 @@ function challengeGoal(room) {
 function snapshot(room, includeItems = true) {
   return { roomCode: room.code, hostId: room.hostId, status: room.status, challenge: room.challenge, zone: room.zone, progress: room.progress,
     goal: room.goal, endsAt: room.endsAt, createdAt: room.createdAt,
-    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, x: p.x, y: p.y, facing: p.facing, score: p.score })),
+    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, avatar: p.avatar, x: p.x, y: p.y, facing: p.facing, score: p.score })),
     world: room.world ? { width: room.world.width, height: room.world.height, obstacles: room.world.obstacles } : { width: 2200, height: 1400, obstacles: [] },
     items: includeItems && room.world ? room.world.items.filter(i => !i.collected) : [] };
 }
@@ -206,14 +238,14 @@ function leavePlayer(room, playerId) {
 
 function onConnection(ws) {
   const session = { roomCode: null, playerId: null };
-  safeSend(ws, { type: 'hello', version: '1.0.0' });
+  safeSend(ws, { type: 'hello', version: '1.1.0' });
   ws.on('message', raw => {
     let msg; try { msg = JSON.parse(raw); } catch { return safeSend(ws, { type: 'error', message: 'Dữ liệu không hợp lệ.' }); }
     try {
       if (msg.type === 'create') {
         if (session.roomCode) return;
         const code = makeCode(), challenge = CHALLENGE_MAP[msg.challenge] ? msg.challenge : 'shared_value', zone = ZONE_MAP[Number(msg.zone)] ? Number(msg.zone) : 1, id = makeId();
-        const player = { id, name: cleanName(msg.name), x: 110, y: ZONE_MAP[zone].size[1] / 2, facing: 1, score: 0, ws, lastMove: 0 };
+        const player = { id, name: cleanName(msg.name), avatar: safeAvatar(msg.avatar), x: 110, y: ZONE_MAP[zone].size[1] / 2, facing: 1, score: 0, ws, lastMove: 0 };
         const room = { code, hostId: id, challenge, zone, status: 'waiting', players: new Map([[id, player]]), world: null, progress: 0, goal: 0, endsAt: 0, createdAt: Date.now(), finishedAt: 0 };
         rooms.set(code, room); session.roomCode = code; session.playerId = id;
         return safeSend(ws, { type: 'created', roomCode: code, playerId: id, host: true, snapshot: snapshot(room, false) });
@@ -224,7 +256,7 @@ function onConnection(ws) {
         if (!room) return safeSend(ws, { type: 'error', message: 'Không tìm thấy phòng hoặc phòng đã đóng.' });
         if (room.status !== 'waiting') return safeSend(ws, { type: 'error', message: 'Phòng đã bắt đầu, không thể vào giữa chừng.' });
         if (room.players.size >= 8) return safeSend(ws, { type: 'error', message: 'Phòng đã đủ 8 người.' });
-        const id = makeId(), player = { id, name: cleanName(msg.name), x: 110, y: ZONE_MAP[room.zone].size[1] / 2, facing: 1, score: 0, ws, lastMove: 0 };
+        const id = makeId(), player = { id, name: cleanName(msg.name), avatar: safeAvatar(msg.avatar), x: 110, y: ZONE_MAP[room.zone].size[1] / 2, facing: 1, score: 0, ws, lastMove: 0 };
         room.players.set(id, player); session.roomCode = code; session.playerId = id;
         safeSend(ws, { type: 'joined', roomCode: code, playerId: id, host: false, snapshot: snapshot(room, false) });
         return broadcast(room, { type: 'roomUpdate', snapshot: snapshot(room, false) }, id);

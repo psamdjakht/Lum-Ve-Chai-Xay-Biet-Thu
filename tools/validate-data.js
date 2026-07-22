@@ -8,6 +8,8 @@ const context = { window: {} };
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(path.join(root, 'public', 'game-data.js'), 'utf8'), context);
 const D = context.window.GAME_DATA;
+vm.runInContext(fs.readFileSync(path.join(root, 'public', 'animals-data.js'), 'utf8'), context);
+const ANIMALS = context.window.ANIMALS_DATA;
 const errors = [];
 
 function unique(list, label) {
@@ -23,6 +25,11 @@ unique(D.ITEMS.map(x => x.id), 'Vật phẩm');
 unique(D.UPGRADES.map(x => x.id), 'Nâng cấp');
 unique(D.MISSIONS.map(x => x.id), 'Nhiệm vụ');
 unique(D.ZONES.map(x => x.id), 'Khu vực');
+unique(ANIMALS.map(x => x.id), 'Nhân vật');
+for (const a of ANIMALS) {
+  assert(fs.existsSync(path.join(root, 'public', a.thumb)), `Thiếu ảnh đại diện nhân vật ${a.id}`);
+  assert(fs.existsSync(path.join(root, 'public', a.sprite)), `Thiếu ảnh chơi nhân vật ${a.id}`);
+}
 
 const materials = new Set(Object.keys(D.MATERIALS));
 const itemIds = new Set(D.ITEMS.map(x => x.id));
@@ -68,4 +75,4 @@ if (errors.length) {
   errors.forEach(e => console.error('- ' + e));
   process.exit(1);
 }
-console.log(`Dữ liệu hợp lệ: ${D.ITEMS.length} vật phẩm, ${Object.keys(D.MATERIALS).length} vật liệu, ${D.ZONES.length} khu vực, ${D.UPGRADES.length} nâng cấp, ${D.MISSIONS.length} nhiệm vụ.`);
+console.log(`Dữ liệu hợp lệ: ${D.ITEMS.length} vật phẩm, ${Object.keys(D.MATERIALS).length} vật liệu, ${D.ZONES.length} khu vực, ${D.UPGRADES.length} nâng cấp, ${D.MISSIONS.length} nhiệm vụ, ${ANIMALS.length} nhân vật.`);

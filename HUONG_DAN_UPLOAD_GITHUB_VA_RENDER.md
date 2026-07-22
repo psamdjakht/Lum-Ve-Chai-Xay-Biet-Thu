@@ -113,3 +113,15 @@ server.js
 render.yaml
 public/
 ```
+
+## Cập nhật từ bản 1.0.0 lên 1.1.0
+1. Giải nén bản 1.1.0.
+2. Mở repository cũ trên máy tính.
+3. Xóa các file cũ trong repository, nhưng giữ thư mục `.git` nếu dùng dòng lệnh.
+4. Chép toàn bộ nội dung bản 1.1.0 vào repository.
+5. Mở GitHub Desktop, kiểm tra danh sách thay đổi rồi Commit với nội dung: `Nâng cấp nhân vật và đồ họa bản đồ v1.1.0`.
+6. Bấm `Push origin`.
+7. Render sẽ tự triển khai lại. Nếu không tự chạy, vào Render chọn `Manual Deploy` → `Deploy latest commit`.
+8. Sau khi Render báo `Live`, mở game và tải lại mạnh: `Ctrl + F5` trên máy tính; trên điện thoại đóng tab rồi mở lại link.
+
+Save bản 1.0.0 vẫn được giữ. Khi game mở lại, hồ sơ cũ tự dùng nhân vật mặc định `Vịt vàng năng động`; có thể đổi trong `Cài đặt & dữ liệu`.

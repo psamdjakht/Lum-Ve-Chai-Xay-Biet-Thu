@@ -72,3 +72,11 @@ Dự án này **không sao chép mã nguồn, lời thoại, bản đồ, tile, 
 ## Giấy phép
 
 Mã nguồn do dự án tạo mới được phát hành theo giấy phép MIT. Xem `LICENSE`.
+
+
+## Phiên bản 1.1.0
+- Tích hợp 22 nhân vật động vật do người dùng cung cấp.
+- Chọn và đổi nhân vật trong hồ sơ/cài đặt.
+- Đồng bộ nhân vật trong phòng online.
+- Bổ sung nhà cửa, cửa hàng, trường học, xưởng, cây, ao và thùng hàng cho toàn bộ 8 khu vực.
+- Giảm chữ tên vật phẩm trên toàn bản đồ; chỉ hiện khi đến gần hoặc là đồ nhiệm vụ/đồ hiếm.
