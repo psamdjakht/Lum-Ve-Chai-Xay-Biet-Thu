@@ -47,7 +47,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (url.pathname === '/health') {
     commonHeaders(res); res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    return res.end(JSON.stringify({ ok: true, rooms: rooms.size, version: '1.2.0' }));
+    return res.end(JSON.stringify({ ok: true, rooms: rooms.size, version: '1.3.0' }));
   }
   let pathname;
   try { pathname = decodeURIComponent(url.pathname); } catch { pathname = '/'; }
@@ -156,51 +156,44 @@ function pointInRect(x, y, r, pad = 0) { return x > r.x - pad && x < r.x + r.w +
 
 function zoneTheme(zoneId) {
   const themes = {
-    1:{styles:['house','house','garage','shop'],labels:['Nhà dân','Nhà nhỏ','Tiệm sửa đồ','Cửa hàng cũ'],props:['tree','garden','crate']},
-    2:{styles:['market','shop','market','warehouse'],labels:['Sạp chợ','Quầy tạp hóa','Nhà lồng chợ','Kho hàng'],props:['crate','garden','tree']},
-    3:{styles:['factory','warehouse','garage','factory'],labels:['Xưởng cơ khí','Kho phụ tùng','Nhà máy nhỏ','Xưởng máy'],props:['crate','mud','crate']},
-    4:{styles:['school','library','house','school'],labels:['Trường học','Thư viện','Nhà giáo viên','Phòng học'],props:['tree','garden','tree']},
-    5:{styles:['factory','warehouse','factory','office'],labels:['Nhà máy','Kho công nghiệp','Xưởng lắp ráp','Văn phòng'],props:['mud','crate','pond']},
-    6:{styles:['pavilion','house','shop','pavilion'],labels:['Nhà sinh hoạt','Nhà dân','Quầy nước','Chòi công viên'],props:['garden','tree','pond']},
-    7:{styles:['tech','office','tech','warehouse'],labels:['Trung tâm công nghệ','Văn phòng','Phòng nghiên cứu','Kho thiết bị'],props:['tree','pond','crate']},
-    8:{styles:['beach','cafe','house','beach'],labels:['Chòi biển','Quán nước','Nhà ven biển','Trạm cứu hộ'],props:['pond','tree','garden']}
-  };
-  return themes[zoneId] || themes[1];
+    1:{styles:['house','house','garage','shop'],labels:['Nhà dân','Nhà nhỏ','Tiệm sửa đồ','Cửa hàng cũ'],props:['tree','plant','crate','rock'],ambient:['hare','bird']},
+    2:{styles:['market','shop','market','warehouse'],labels:['Sạp chợ','Quầy tạp hóa','Nhà lồng chợ','Kho hàng'],props:['crate','plant','tree','pallet'],ambient:['bird']},
+    3:{styles:['factory','warehouse','garage','factory'],labels:['Xưởng cơ khí','Kho phụ tùng','Nhà máy nhỏ','Xưởng máy'],props:['crate','rock','pallet','log'],ambient:['slimeBlue']},
+    4:{styles:['school','library','house','school'],labels:['Trường học','Thư viện','Nhà giáo viên','Phòng học'],props:['tree','plant','garden','bench'],ambient:['hare','bird']},
+    5:{styles:['factory','warehouse','factory','office'],labels:['Nhà máy','Kho công nghiệp','Xưởng lắp ráp','Văn phòng'],props:['rock','crate','pallet','ruin'],ambient:['slimeGreen']},
+    6:{styles:['pavilion','house','shop','pavilion'],labels:['Nhà sinh hoạt','Nhà dân','Quầy nước','Chòi công viên'],props:['garden','tree','plant','bridge'],ambient:['deer','hare','bird']},
+    7:{styles:['tech','office','tech','warehouse'],labels:['Trung tâm công nghệ','Văn phòng','Phòng nghiên cứu','Kho thiết bị'],props:['tree','plant','crate','rock'],ambient:['slimePink','bird']},
+    8:{styles:['beach','cafe','house','beach'],labels:['Chòi biển','Quán nước','Nhà ven biển','Trạm cứu hộ'],props:['plant','tree','rock','bridge'],ambient:['fox','bird']}
+  };return themes[zoneId]||themes[1];
 }
-function makeZoneObstacles(zone, rng) {
-  const [width,height]=zone.size, obs=[], theme=zoneTheme(zone.id), roadY=height/2;
-  for(let row=0;row<2;row++){
-    let x=300+rng()*80,idx=row*3;
-    while(x<width-250){
-      const w=220+rng()*120,h=150+rng()*70,y=row===0?80+rng()*70:roadY+155+rng()*65;
-      obs.push({x,y,w,h,type:'building',style:theme.styles[idx%theme.styles.length],label:theme.labels[idx%theme.labels.length]});
-      x+=w+75+rng()*95;idx++;
-    }
-  }
-  const propCount=8+zone.id;
-  for(let i=0;i<propCount;i++){
-    const type=theme.props[Math.floor(rng()*theme.props.length)];
-    const w=type==='tree'?80+rng()*60:type==='crate'?70+rng()*80:120+rng()*180;
-    const h=type==='tree'?80+rng()*60:type==='crate'?60+rng()*70:85+rng()*130;
-    let x,y,tries=0;
-    do{x=220+rng()*(width-w-320);y=80+rng()*(height-h-160);tries++;}
-    while(tries<45&&(Math.abs((y+h/2)-roadY)<125||obs.some(o=>pointInRect(x+w/2,y+h/2,o,45))));
-    obs.push({x,y,w,h,type,label:''});
-  }
+function rectsOverlap(a,b,pad=0){return a.x<b.x+b.w+pad&&a.x+a.w+pad>b.x&&a.y<b.y+b.h+pad&&a.y+a.h+pad>b.y}
+function occupiedRect(o){return o?.type==='building'&&o.lot?o.lot:o}
+function makeZoneObstacles(zone,rng){
+  const [width,height]=zone.size,obs=[],theme=zoneTheme(zone.id),roadY=height/2,roadTop=roadY-130,roadBottom=roadY+130;
+  for(let row=0;row<2;row++){let x=250+rng()*60,idx=row*3;while(x<width-300){const w=220+rng()*105,h=150+rng()*55,y=row===0?55+rng()*45:roadBottom+65+rng()*45,lot={x:x-28,y:y-28,w:w+56,h:h+70};if(lot.x+lot.w>width-50)break;obs.push({x,y,w,h,type:'building',style:theme.styles[idx%theme.styles.length],label:theme.labels[idx%theme.labels.length],lot});x+=w+105+rng()*75;idx++}}
+  const sizes={tree:[74,88],plant:[54,54],crate:[64,58],rock:[52,46],pallet:[62,50],log:[70,52],ruin:[74,66],bench:[76,48],garden:[150,100],bridge:[230,130]};
+  for(let i=0;i<10+zone.id*2;i++){const type=theme.props[Math.floor(rng()*theme.props.length)],sz=sizes[type]||[70,60],w=sz[0]*(.82+rng()*.35),h=sz[1]*(.82+rng()*.35);let rect,tries=0;do{rect={x:90+rng()*(width-w-180),y:60+rng()*(height-h-120),w,h,type,label:''};tries++}while(tries<90&&(rect.y<roadBottom+18&&rect.y+rect.h>roadTop-18||obs.some(o=>rectsOverlap(rect,occupiedRect(o),28))));if(tries<90)obs.push(rect)}
   return obs;
 }
+function makeAmbient(zone,rng,obstacles){const theme=zoneTheme(zone.id),defs={fox:['ambientFox',6,32,32,2,18],hare:['ambientHare',5,32,32,1.7,21],deer:['ambientDeer',6,32,32,2.2,13],bird:['ambientBird',6,32,32,1.55,16],slimeGreen:['slimeGreen',6,64,64,.9,9],slimeBlue:['slimeBlue',6,64,64,.9,9],slimePink:['slimePink',6,64,64,.9,9]},out=[];for(let i=0;i<Math.min(7,2+Math.floor(zone.id/2));i++){const kind=theme.ambient[i%theme.ambient.length],d=defs[kind];let x,y,tries=0;do{x=120+rng()*(zone.size[0]-240);y=90+rng()*(zone.size[1]-180);tries++}while(tries<70&&(Math.abs(y-zone.size[1]/2)<155||obstacles.some(o=>pointInRect(x,y,o,45))));if(tries<70)out.push({kind,asset:d[0],frames:d[1],fw:d[2],fh:d[3],scale:d[4],speed:d[5],x,y,homeX:x,homeY:y,vx:(rng()>.5?1:-1)*d[5],vy:(rng()-.5)*d[5]*.35,phase:rng()*1000})}return out}
 function makeWorld(zoneId, playerCount, challengeId) {
   const zone = ZONE_MAP[zoneId] || ZONE_MAP[1]; const [width, height] = zone.size;
   const rng = rngFactory(Date.now() + zoneId * 131 + playerCount * 17); const obstacles = makeZoneObstacles(zone,rng);
-  const pool = ONLINE_DATA.items.filter(i => i.zones.includes(zoneId)); const itemCount = Math.min(150, 78 + playerCount * 14); const items = [];
+  const pool = ONLINE_DATA.items.filter(i => i.zones.includes(zoneId)); const itemCount = Math.min(126, 62 + playerCount * 12); const items = [];
   while (items.length < itemCount) {
     const roll = rng(), maxRarity = roll < .60 ? 2 : roll < .86 ? 3 : roll < .97 ? 4 : 5;
     const candidates = pool.filter(i => i.rarity <= maxRarity); const item = candidates[Math.floor(rng() * candidates.length)] || pool[0];
-    let x, y, tries = 0;
-    do { x = 80 + rng() * (width - 160); y = 80 + rng() * (height - 160); tries++; } while (tries < 30 && obstacles.some(o => pointInRect(x, y, o, 28)));
+    let x, y, tries = 0; const roadY=height/2, placement=rng();
+    do {
+      x = 80 + rng() * (width - 160);
+      if(placement<.56)y=roadY+(rng()>.5?1:-1)*(155+rng()*105);
+      else if(placement<.86)y=rng()>.5?80+rng()*Math.max(80,roadY-290):roadY+280+rng()*Math.max(80,height-roadY-360);
+      else y=roadY+(rng()>.5?1:-1)*(72+rng()*42);
+      y=Math.max(70,Math.min(height-70,y));tries++;
+    } while (tries < 45 && obstacles.some(o => pointInRect(x, y, occupiedRect(o), 34)));
     items.push({ uid: `${item.id}_${makeId()}`, itemId: item.id, x: Math.round(x), y: Math.round(y), collected: false, phase: rng() * Math.PI * 2 });
   }
-  return { width, height, obstacles, items, challengeId };
+  return { width, height, obstacles, ambient:makeAmbient(zone,rng,obstacles), items, challengeId };
 }
 function challengeGoal(room) {
   const n = room.players.size;
@@ -214,7 +207,7 @@ function snapshot(room, includeItems = true) {
   return { roomCode: room.code, hostId: room.hostId, status: room.status, challenge: room.challenge, zone: room.zone, progress: room.progress,
     goal: room.goal, endsAt: room.endsAt, createdAt: room.createdAt,
     players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, avatar: p.avatar, x: p.x, y: p.y, facing: p.facing, moving: Boolean(p.moving), score: p.score })),
-    world: room.world ? { width: room.world.width, height: room.world.height, obstacles: room.world.obstacles } : { width: 2200, height: 1400, obstacles: [] },
+    world: room.world ? { width: room.world.width, height: room.world.height, obstacles: room.world.obstacles, ambient: room.world.ambient||[] } : { width: 2200, height: 1400, obstacles: [] },
     items: includeItems && room.world ? room.world.items.filter(i => !i.collected) : [] };
 }
 function challengePoints(room, item) {
@@ -238,7 +231,7 @@ function leavePlayer(room, playerId) {
 
 function onConnection(ws) {
   const session = { roomCode: null, playerId: null };
-  safeSend(ws, { type: 'hello', version: '1.2.0' });
+  safeSend(ws, { type: 'hello', version: '1.3.0' });
   ws.on('message', raw => {
     let msg; try { msg = JSON.parse(raw); } catch { return safeSend(ws, { type: 'error', message: 'Dữ liệu không hợp lệ.' }); }
     try {

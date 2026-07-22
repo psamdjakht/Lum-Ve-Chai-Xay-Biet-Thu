@@ -6,7 +6,7 @@ Game Web tiếng Việt, chơi ngang điện thoại và máy tính. Người ch
 
 - Chơi trực tiếp trên Web, giao diện tối ưu màn hình ngang.
 - Điều khiển cảm ứng bằng joystick; máy tính dùng WASD/phím mũi tên.
-- Hơn 70 loại vật phẩm có trọng lượng, giá trị, độ hiếm, vật liệu cấu thành và công cụ yêu cầu.
+- Hơn 70 loại vật phẩm có trọng lượng, giá trị, độ hiếm và vật liệu cấu thành; công cụ sửa chữa được hướng dẫn bằng tên cụ thể.
 - 12 loại vật liệu: nhựa, sắt, nhôm, đồng, gỗ, thủy tinh, vải, giấy, linh kiện, pin, cao su và gạch.
 - Ba lựa chọn kinh tế: bán nguyên chiếc, tháo rã, sửa rồi bán.
 - 8 khu vực mở dần theo cốt truyện.
@@ -21,7 +21,10 @@ Game Web tiếng Việt, chơi ngang điện thoại và máy tính. Người ch
 - PWA: có thể thêm game ra màn hình chính.
 - Máy chủ Node.js thuần, không phụ thuộc thư viện ngoài.
 - Nhân vật động bằng dải 4 frame; tự chuyển frame khi đi/chạy và dừng ở tư thế đứng khi không di chuyển.
-- Đường, vỉa hè và lối đi dùng texture nhẹ từ các bộ Kenney CC0 do người dùng cung cấp.
+- Đường, vỉa hè và lối đi dùng texture nhẹ từ các bộ Kenney do người dùng cung cấp.
+- Cầu, cây, đá, sinh vật cảnh và linh vật thân thiện được chọn lọc từ các bộ Craftpix người dùng cung cấp.
+- Nhiệm vụ có hướng dẫn từng bước, nút đi đúng khu và nút mở đúng nhánh xây dựng.
+- Cảnh quan được sinh theo lô đất riêng, không đè lên nhà hoặc chắn cửa.
 
 ## Chạy thử trên Windows
 
@@ -76,9 +79,9 @@ Dự án này **không sao chép mã nguồn, lời thoại, bản đồ, tile, 
 Mã nguồn do dự án tạo mới được phát hành theo giấy phép MIT. Xem `LICENSE`.
 
 
-## Phiên bản 1.2.0
-- Tích hợp 22 nhân vật động vật do người dùng cung cấp.
-- Chọn và đổi nhân vật trong hồ sơ/cài đặt.
-- Đồng bộ nhân vật trong phòng online.
-- Bổ sung nhà cửa, cửa hàng, trường học, xưởng, cây, ao và thùng hàng cho toàn bộ 8 khu vực.
-- Giảm chữ tên vật phẩm trên toàn bản đồ; chỉ hiện khi đến gần hoặc là đồ nhiệm vụ/đồ hiếm.
+## Phiên bản 1.3.0
+- Thiết kế lại bản đồ khu phố, lô nhà, vỉa hè và cảnh quan.
+- Bổ sung tài nguyên Craftpix chọn lọc, không dùng nội dung bạo lực hoặc đáng sợ.
+- Chỉ máy móc cực nặng mới cần công cụ khi nhặt; đồ thường nhặt trực tiếp.
+- Công cụ và nhiệm vụ đều có hướng dẫn chính xác từng bước.
+- Xem chi tiết tại `CHANGELOG_v1.3.0.md`.

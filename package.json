@@ -1,6 +1,6 @@
 {
   "name": "xuong-tai-sinh-web",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Game Web tiếng Việt dành cho trẻ em: nhặt đồ, tháo rã, bán, xây căn cứ và thử thách online.",
   "main": "server.js",

@@ -29,3 +29,16 @@ Giúp thị trấn sạch và xanh trở lại. Thu gom đồ cũ, sửa những
 - Người khác nhấp link để vào.
 - Cả đội cùng tìm đồ để hoàn thành mục tiêu trước khi hết giờ.
 - Không ai đánh nhau, lấy đồ của nhau hoặc phá căn cứ của nhau.
+
+## Khi game báo thiếu công cụ
+
+- Ghế, đèn, sách, chai lọ, radio và xe đạp vẫn nhặt bình thường.
+- Búa và kìm, Bộ tua vít, Cờ lê đa năng dùng khi sửa đồ trong xưởng.
+- Chỉ Mô-tơ công nghiệp và Máy chủ cũ quá nặng mới cần Tời nâng mini để nhặt.
+- Khi thấy biểu tượng khóa, bấm `Xem công cụ`; game sẽ chỉ đúng công trình cần xây và chi phí.
+
+## Xem nhiệm vụ rõ hơn
+
+- Dòng mục tiêu ở giữa phía trên màn hình ghi bước cần làm ngay.
+- Nhấn trực tiếp vào dòng đó hoặc biểu tượng cuộn giấy để mở hướng dẫn từng bước.
+- Nút `Đi ...` đưa tới đúng khu cần tìm đồ; nút `Mở ...` đưa tới đúng nhánh xây dựng.

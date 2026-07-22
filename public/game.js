@@ -18,7 +18,22 @@
     tree:'assets/world/props/tree.png',
     graveBench:'assets/world/props/grave-bench.png',
     graveLight:'assets/world/props/grave-light.png',
-    rocks:'assets/world/props/rocks.png'
+    rocks:'assets/world/props/rocks.png',
+    bridgeWood:'assets/world/craftpix/bridges/wood-horizontal.png',
+    bridgeStone:'assets/world/craftpix/bridges/stone-horizontal.png',
+    bridgeBrick:'assets/world/craftpix/bridges/brick-horizontal.png',
+    pixelPlant:'assets/world/craftpix/nature/plant.png',
+    pixelTree:'assets/world/craftpix/nature/tree-pixel.png',
+    pixelRock:'assets/world/craftpix/nature/rock-pixel.png',
+    pixelLog:'assets/world/craftpix/nature/log-pixel.png',
+    pixelRuin:'assets/world/craftpix/nature/stone-ruin.png',
+    ambientFox:'assets/world/craftpix/ambient/fox-walk.png',
+    ambientHare:'assets/world/craftpix/ambient/hare-walk.png',
+    ambientDeer:'assets/world/craftpix/ambient/deer-walk.png',
+    ambientBird:'assets/world/craftpix/ambient/bird-walk.png',
+    slimeGreen:'assets/world/craftpix/mascots/slime-green.png',
+    slimeBlue:'assets/world/craftpix/mascots/slime-blue.png',
+    slimePink:'assets/world/craftpix/mascots/slime-pink.png'
   };
   const worldImages = {};
   const $ = (s) => document.querySelector(s);
@@ -66,6 +81,7 @@
       storageItems: {}, tripItems: {}, repairedStock: {}, upgrades: [],
       missionClaims: {}, selectedMission: 'm01', storySeen: { 1: true },
       settings: { music: false, sound: true, autoSave: true, largeText: false, reduceMotion: false },
+      tutorialSeen: {},
       dailyOrder: null, stats: emptyStats(), lastSaved: now(), endgameSeen: false
     };
   }
@@ -98,6 +114,7 @@
       if (!s.stats) s.stats = emptyStats();
       if (!s.repairedStock) s.repairedStock = {};
       if (!s.settings) s.settings = defaultState().settings;
+      if (!s.tutorialSeen) s.tutorialSeen = {};
       if (!s.profile) return null;
       if (!ANIMAL_MAP[s.profile.avatar]) s.profile.avatar = 'nv01';
       return s;
@@ -202,7 +219,29 @@
   function tripWeight() { return Object.entries(state.tripItems).reduce((s,[id,q]) => s + (D.ITEM_MAP[id]?.weight || 0) * q, 0); }
   function storageCount() { return Object.values(state.storageItems).reduce((a,b)=>a+b,0) + Object.values(state.repairedStock).reduce((a,b)=>a+b,0); }
   function storageLimit() { return getUpgradeEffects().storage; }
+  const TOOL_INFO = {
+    bua: { name:'Búa và kìm', icon:'🔨', upgrade:'tool_1', branch:'Công cụ', use:'sửa đồ gỗ và các chi tiết đơn giản' },
+    keo: { name:'Búa và kìm', icon:'✂️', upgrade:'tool_1', branch:'Công cụ', use:'xử lý vải, cao su và đồ thủ công' },
+    tuavit: { name:'Bộ tua vít', icon:'🪛', upgrade:'tool_2', branch:'Công cụ', use:'mở và sửa đồ điện tử' },
+    covit: { name:'Cờ lê đa năng', icon:'🔧', upgrade:'tool_3', branch:'Công cụ', use:'sửa xe, máy bơm và đồ cơ khí' },
+    mai: { name:'Cờ lê đa năng', icon:'🛠️', upgrade:'tool_3', branch:'Công cụ', use:'mài và phục hồi dụng cụ kim loại' },
+    bom: { name:'Cờ lê đa năng', icon:'🧰', upgrade:'tool_3', branch:'Công cụ', use:'bơm bánh xe và đồ cao su' },
+    xeNang: { name:'Tời nâng mini', icon:'🏗️', upgrade:'tool_4', branch:'Công cụ', use:'nâng máy móc rất nặng ngay tại khu thu gom' }
+  };
   function hasTool(tool) { return !tool || getUpgradeEffects().tools.includes(tool); }
+  function toolInfo(tool) { return TOOL_INFO[tool] || { name:'Công cụ chuyên dụng', icon:'🧰', upgrade:null, branch:'Công cụ', use:'xử lý món đồ này' }; }
+  function toolRequirementHtml(tool) {
+    const t=toolInfo(tool), owned=hasTool(tool);
+    return `<div class="tool-requirement ${owned?'owned':'missing'}"><b>${t.icon} ${t.name}</b><span>${owned?'Đã có trong xưởng':`Chưa có • ${t.use}`}</span></div>`;
+  }
+  function showToolHelpModal(tool, itemName='món đồ này') {
+    const t=toolInfo(tool), u=t.upgrade?D.UPGRADE_MAP[t.upgrade]:null;
+    const built=hasTool(tool);
+    const costs=u?Object.entries(u.cost).map(([k,v])=>`${k==='coin'?'🪙':D.MATERIALS[k]?.icon||''} ${fmt(v)}`).join(' • '):'';
+    const card=modal(`<h2>${t.icon} ${t.name}</h2><p class="modal-subtitle">Công cụ cần để xử lý <b>${escapeHtml(itemName)}</b>.</p><div class="${built?'success-box':'notice'}"><b>${built?'Bạn đã sở hữu công cụ này.':'Cách mở công cụ'}</b><br>${built?t.use:`Về căn cứ → Bảng xây dựng → nhánh <b>${t.branch}</b> → xây <b>${u?.name||t.name}</b>.`}</div>${u&&!built?`<div class="card tool-detail-card"><p>${u.description}</p><div class="cost-list">${costs.split(' • ').map(x=>`<span class="cost">${x}</span>`).join('')}</div></div>`:''}<div class="card-actions">${!built&&u?'<button id="goToolBuild" class="btn primary">Mở bảng Công cụ</button>':''}<button class="btn ghost" data-close>Đóng</button></div>`);
+    card.querySelector('[data-close]').onclick=closeModal;
+    const go=card.querySelector('#goToolBuild');if(go)go.onclick=()=>showBuildModal(t.branch);
+  }
 
   function addXp(amount) {
     amount = Math.round(amount * (1 + getUpgradeEffects().xpBonus));
@@ -282,39 +321,66 @@
 
   function zoneTheme(zoneId) {
     const themes = {
-      1:{road:'asphalt',styles:['house','house','garage','shop'],labels:['Nhà dân','Nhà nhỏ','Tiệm sửa đồ','Cửa hàng cũ'],props:['tree','garden','crate']},
-      2:{road:'pavement',styles:['market','shop','market','warehouse'],labels:['Sạp chợ','Quầy tạp hóa','Nhà lồng chợ','Kho hàng'],props:['crate','garden','tree']},
-      3:{road:'concrete',styles:['factory','warehouse','garage','factory'],labels:['Xưởng cơ khí','Kho phụ tùng','Nhà máy nhỏ','Xưởng máy'],props:['crate','mud','crate']},
-      4:{road:'pavement',styles:['school','library','house','school'],labels:['Trường học','Thư viện','Nhà giáo viên','Phòng học'],props:['tree','garden','tree']},
-      5:{road:'concrete',styles:['factory','warehouse','factory','office'],labels:['Nhà máy','Kho công nghiệp','Xưởng lắp ráp','Văn phòng'],props:['mud','crate','pond']},
-      6:{road:'dirt',styles:['pavilion','house','shop','pavilion'],labels:['Nhà sinh hoạt','Nhà dân','Quầy nước','Chòi công viên'],props:['garden','tree','pond']},
-      7:{road:'asphalt',styles:['tech','office','tech','warehouse'],labels:['Trung tâm công nghệ','Văn phòng','Phòng nghiên cứu','Kho thiết bị'],props:['tree','pond','crate']},
-      8:{road:'stone',styles:['beach','cafe','house','beach'],labels:['Chòi biển','Quán nước','Nhà ven biển','Trạm cứu hộ'],props:['pond','tree','garden']}
+      1:{road:'asphalt',ground:'#cfeedd',lot:'#dff3d8',styles:['house','house','garage','shop'],labels:['Nhà dân','Nhà nhỏ','Tiệm sửa đồ','Cửa hàng cũ'],props:['tree','plant','crate','rock'],ambient:['hare','bird']},
+      2:{road:'pavement',ground:'#f0ead6',lot:'#efe3c2',styles:['market','shop','market','warehouse'],labels:['Sạp chợ','Quầy tạp hóa','Nhà lồng chợ','Kho hàng'],props:['crate','plant','tree','pallet'],ambient:['bird']},
+      3:{road:'concrete',ground:'#d9dfdc',lot:'#cfd6d3',styles:['factory','warehouse','garage','factory'],labels:['Xưởng cơ khí','Kho phụ tùng','Nhà máy nhỏ','Xưởng máy'],props:['crate','rock','pallet','log'],ambient:['slimeBlue']},
+      4:{road:'pavement',ground:'#dcefd6',lot:'#e8f1cf',styles:['school','library','house','school'],labels:['Trường học','Thư viện','Nhà giáo viên','Phòng học'],props:['tree','plant','garden','bench'],ambient:['hare','bird']},
+      5:{road:'concrete',ground:'#d7ddd8',lot:'#cbd1cd',styles:['factory','warehouse','factory','office'],labels:['Nhà máy','Kho công nghiệp','Xưởng lắp ráp','Văn phòng'],props:['rock','crate','pallet','ruin'],ambient:['slimeGreen']},
+      6:{road:'dirt',ground:'#cce9bd',lot:'#dff0c8',styles:['pavilion','house','shop','pavilion'],labels:['Nhà sinh hoạt','Nhà dân','Quầy nước','Chòi công viên'],props:['garden','tree','plant','bridge'],ambient:['deer','hare','bird']},
+      7:{road:'asphalt',ground:'#d8ebef',lot:'#dce9e8',styles:['tech','office','tech','warehouse'],labels:['Trung tâm công nghệ','Văn phòng','Phòng nghiên cứu','Kho thiết bị'],props:['tree','plant','crate','rock'],ambient:['slimePink','bird']},
+      8:{road:'stone',ground:'#f4e6bd',lot:'#f5edcf',styles:['beach','cafe','house','beach'],labels:['Chòi biển','Quán nước','Nhà ven biển','Trạm cứu hộ'],props:['plant','tree','rock','bridge'],ambient:['fox','bird']}
     };
     return themes[zoneId] || themes[1];
   }
+  function rectsOverlap(a,b,pad=0){return a.x<b.x+b.w+pad&&a.x+a.w+pad>b.x&&a.y<b.y+b.h+pad&&a.y+a.h+pad>b.y}
+  function occupiedRect(o){return o?.type==='building'&&o.lot?o.lot:o}
+  function canPlaceRect(rect, obs, pad=20){return !obs.some(o=>rectsOverlap(rect,occupiedRect(o),pad))}
   function createZoneObstacles(z, rng) {
     const obs=[], theme=zoneTheme(z.id), roadY=z.size[1]/2;
+    const roadTop=roadY-130, roadBottom=roadY+130;
     for(let row=0;row<2;row++){
-      let x=300+rng()*80, idx=row*3;
-      while(x<z.size[0]-250){
-        const w=220+rng()*120,h=150+rng()*70;
-        const y=row===0?80+rng()*70:roadY+155+rng()*65;
-        obs.push({x,y,w,h,type:'building',style:theme.styles[idx%theme.styles.length],label:theme.labels[idx%theme.labels.length]});
-        x+=w+75+rng()*95;idx++;
+      let x=250+rng()*60, idx=row*3;
+      while(x<z.size[0]-300){
+        const w=220+rng()*105,h=150+rng()*55;
+        const y=row===0?55+rng()*45:roadBottom+65+rng()*45;
+        const lot={x:x-28,y:y-28,w:w+56,h:h+70};
+        if(lot.x+lot.w>z.size[0]-50)break;
+        obs.push({x,y,w,h,type:'building',style:theme.styles[idx%theme.styles.length],label:theme.labels[idx%theme.labels.length],lot});
+        x+=w+105+rng()*75;idx++;
       }
     }
-    const propCount=8+z.id;
+    const propCount=10+z.id*2;
+    const propSize={tree:[74,88],plant:[54,54],crate:[64,58],rock:[52,46],pallet:[62,50],log:[70,52],ruin:[74,66],bench:[76,48],garden:[150,100],bridge:[230,130]};
     for(let i=0;i<propCount;i++){
       const type=theme.props[Math.floor(rng()*theme.props.length)];
-      const w=type==='tree'?80+rng()*60:type==='crate'?70+rng()*80:120+rng()*180;
-      const h=type==='tree'?80+rng()*60:type==='crate'?60+rng()*70:85+rng()*130;
-      let x,y,tries=0;
-      do{x=220+rng()*(z.size[0]-w-320);y=80+rng()*(z.size[1]-h-160);tries++;}
-      while(tries<45&&(Math.abs((y+h/2)-roadY)<125||obs.some(o=>pointInRect(x+w/2,y+h/2,o,45))));
-      obs.push({x,y,w,h,type,label:''});
+      const size=propSize[type]||[70,60], w=size[0]*(.82+rng()*.35), h=size[1]*(.82+rng()*.35);
+      let rect=null,tries=0;
+      do{
+        const x=90+rng()*(z.size[0]-w-180),y=60+rng()*(z.size[1]-h-120);
+        rect={x,y,w,h,type,label:''};tries++;
+      }while(tries<90&&(rect.y<roadBottom+18&&rect.y+rect.h>roadTop-18||!canPlaceRect(rect,obs,28)));
+      if(tries<90)obs.push(rect);
     }
     return obs;
+  }
+  function createAmbientEntities(z,rng,obstacles){
+    const theme=zoneTheme(z.id), list=[], defs={
+      fox:{asset:'ambientFox',frames:6,fw:32,fh:32,scale:2.0,speed:18},
+      hare:{asset:'ambientHare',frames:5,fw:32,fh:32,scale:1.7,speed:21},
+      deer:{asset:'ambientDeer',frames:6,fw:32,fh:32,scale:2.2,speed:13},
+      bird:{asset:'ambientBird',frames:6,fw:32,fh:32,scale:1.55,speed:16},
+      slimeGreen:{asset:'slimeGreen',frames:6,fw:64,fh:64,scale:.9,speed:9},
+      slimeBlue:{asset:'slimeBlue',frames:6,fw:64,fh:64,scale:.9,speed:9},
+      slimePink:{asset:'slimePink',frames:6,fw:64,fh:64,scale:.9,speed:9}
+    };
+    const count=Math.min(7,2+Math.floor(z.id/2));
+    for(let i=0;i<count;i++){
+      const kind=theme.ambient[i%theme.ambient.length],d=defs[kind],roadY=z.size[1]/2;let x,y,tries=0;
+      do{x=120+rng()*(z.size[0]-240);y=90+rng()*(z.size[1]-180);tries++;}
+      while(tries<70&&(Math.abs(y-roadY)<155||obstacles.some(o=>pointInRect(x,y,o,45))));
+      if(tries<70)list.push({kind,...d,x,y,homeX:x,homeY:y,vx:(rng()>.5?1:-1)*d.speed,vy:(rng()-.5)*d.speed*.35,phase:rng()*1000});
+    }
+    return list;
   }
   function createZoneWorld(zoneId) {
     const z = D.ZONES.find(x=>x.id===zoneId);
@@ -322,7 +388,7 @@
     const obstacles = createZoneObstacles(z, rng);
     const pool = D.ITEMS.filter(it => it.zones.includes(zoneId));
     const spawnFactor = getDifficulty().spawn;
-    const spawnCount = Math.round((44 + zoneId * 8) * spawnFactor);
+    const spawnCount = Math.round((34 + zoneId * 6) * spawnFactor);
     const items = [];
     const missionNeeds = currentMissionItemNeeds(zoneId);
     for (const id of missionNeeds) {
@@ -334,12 +400,18 @@
       const item = randomChoice(candidates.length ? candidates : pool, rng);
       items.push(makeWorldItem(item, rng, z, obstacles, false));
     }
-    return { width:z.size[0], height:z.size[1], bg:z.bg, zone:z, roadStyle:zoneTheme(zoneId).road, obstacles, stations:[], items };
+    return { width:z.size[0], height:z.size[1], bg:zoneTheme(zoneId).ground||z.bg, zone:z, roadStyle:zoneTheme(zoneId).road, obstacles, ambient:createAmbientEntities(z,rng,obstacles), stations:[], items };
   }
   function rarityChance(r) { return [1, .88, .58, .30, .12][r-1] || .5; }
   function makeWorldItem(item, rng, z, obstacles, guaranteed) {
-    let x,y,tries=0;
-    do { x=90+rng()*(z.size[0]-180); y=90+rng()*(z.size[1]-180); tries++; } while (tries<40 && obstacles.some(o=>pointInRect(x,y,o,35)));
+    let x,y,tries=0;const roadY=z.size[1]/2,roll=rng();
+    do {
+      x=90+rng()*(z.size[0]-180);
+      if(roll<.56)y=roadY+(rng()>.5?1:-1)*(155+rng()*105); // gần vỉa hè và mặt tiền
+      else if(roll<.86)y=rng()>.5?90+rng()*Math.max(80,roadY-300):roadY+280+rng()*Math.max(80,z.size[1]-roadY-370);
+      else y=roadY+(rng()>.5?1:-1)*(72+rng()*42); // một ít đồ ở mép đường
+      y=clamp(y,75,z.size[1]-75);tries++;
+    } while (tries<55 && obstacles.some(o=>pointInRect(x,y,occupiedRect(o),38)));
     return { uid:`${item.id}_${Math.random().toString(36).slice(2,9)}`, itemId:item.id, x,y, collected:false, sparkle:guaranteed||item.rarity>=4, phase:rng()*Math.PI*2 };
   }
   function pointInRect(x,y,r,pad=0){ return x>r.x-pad&&x<r.x+r.w+pad&&y>r.y-pad&&y<r.y+r.h+pad; }
@@ -354,13 +426,26 @@
     return ids;
   }
 
+  function showExpeditionGuide(zoneId){
+    if(state.tutorialSeen?.firstExpedition)return;
+    state.tutorialSeen=state.tutorialSeen||{};state.tutorialSeen.firstExpedition=true;saveState(true);
+    const m=D.MISSIONS.find(x=>x.id===state.selectedMission),g=m?missionGuide(m):null,z=D.ZONES.find(x=>x.id===zoneId);
+    const steps=g?.steps?.slice(0,3)||['Đi gần vật phẩm để hiện nút Nhặt.','Ưu tiên đồ nhẹ khi xe còn nhỏ.','Bấm Về căn cứ khi xe gần đầy.'];
+    const card=modal(`<h2>🧭 Chuyến thu gom đầu tiên</h2><p class="modal-subtitle">Bạn đang ở <b>${escapeHtml(z?.name||'khu vực')}</b>. Làm theo từng bước dưới đây.</p><div class="mission-guide"><b>🎯 ${escapeHtml(m?.title||'Mục tiêu hiện tại')}</b><ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol></div><div class="notice"><b>Nhặt đồ:</b> ghế, đèn, sách, xe đạp và hầu hết vật phẩm đều nhặt ngay. Nếu món có biểu tượng 🔒, bảng bên dưới sẽ ghi <b>đúng tên công cụ</b> và có nút mở hướng dẫn. Chỉ máy móc cực nặng mới cần Tời nâng mini.</div><div class="card-actions"><button id="guideContinue" class="btn primary">Đã hiểu, bắt đầu tìm đồ</button><button id="guideMission" class="btn ghost">Xem toàn bộ nhiệm vụ</button></div>`);
+    card.querySelector('#guideContinue').onclick=closeModal;
+    card.querySelector('#guideMission').onclick=()=>showMissionsModal(m?.chapter||state.chapter);
+  }
+
   function startExpedition(zoneId) {
     if (zoneId > state.chapter) return toast('Hoàn thành chương trước để mở khu vực này.');
     currentZone = zoneId; mode='expedition'; world=createZoneWorld(zoneId);
     player.x=100; player.y=world.height/2; player.target=null;
     state.tripItems={}; tripStartedAt=now(); tripSeconds=0; tripInitialWeight=0;
     tripTimeRemaining=Math.round((510 + zoneId*25)*getDifficulty().time);
-    closeModal(); switchScreen('game'); updateHud(); toast(`Đã đến ${world.zone.name}. Hãy chọn đồ phù hợp tải trọng.`);
+    closeModal(); switchScreen('game'); updateHud();
+    const tracked=D.MISSIONS.find(x=>x.id===state.selectedMission), guide=tracked?missionGuide(tracked):null;
+    toast(guide?.zones?.includes(zoneId)?`🎯 ${guide.short}`:`Đã đến ${world.zone.name}. Hãy chọn đồ phù hợp tải trọng.`);
+    setTimeout(()=>showExpeditionGuide(zoneId),120);
   }
 
   function returnToBase(auto=false) {
@@ -402,7 +487,10 @@
     if(nearestInteraction.type==='station'){
       els.interactionIcon.textContent=nearestInteraction.icon; els.interactionName.textContent=nearestInteraction.name; els.interactionInfo.textContent=nearestInteraction.info; els.interactBtn.textContent='Mở';
     }else{
-      const it=nearestInteraction.item; els.interactionIcon.textContent=it.icon; els.interactionName.textContent=it.name; els.interactionInfo.textContent=`${it.weight} kg • ${rarityText(it.rarity)}`; els.interactBtn.textContent='Nhặt';
+      const it=nearestInteraction.item, missing=it.pickupTool&&!hasTool(it.pickupTool), t=it.pickupTool?toolInfo(it.pickupTool):null;
+      els.interactionIcon.textContent=it.icon; els.interactionName.textContent=it.name;
+      els.interactionInfo.textContent=`${it.weight} kg • ${rarityText(it.rarity)}${t?` • ${missing?'Cần':'Có'} ${t.name}`:''}`;
+      els.interactBtn.textContent=missing?'Xem công cụ':'Nhặt';els.interactBtn.classList.toggle('warning',Boolean(missing));
     }
   }
   function rarityText(r){return ['Phổ biến','Hữu ích','Hiếm','Rất hiếm','Đặc biệt'][r-1]||'';}
@@ -413,7 +501,7 @@
   function pickupWorldItem(wi,it){
     if(mode==='online'){ onlinePickup(wi); return; }
     if(wi.collected)return;
-    if(it.tool&&!hasTool(it.tool)){toast(`Cần công cụ phù hợp để lấy ${it.name}.`);return;}
+    if(it.pickupTool&&!hasTool(it.pickupTool)){showToolHelpModal(it.pickupTool,it.name);return;}
     const next=tripWeight()+it.weight;
     if(next>carryLimit()+.001){toast('Xe đã quá tải. Hãy bỏ bớt đồ hoặc quay về.');return;}
     wi.collected=true; addItem(state.tripItems,it.id,1);
@@ -470,6 +558,7 @@
     card.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showWorkbenchModal(b.dataset.tab));
     card.querySelectorAll('[data-dismantle]').forEach(b=>b.onclick=()=>dismantleItem(b.dataset.dismantle));
     card.querySelectorAll('[data-repair]').forEach(b=>b.onclick=()=>repairItem(b.dataset.repair));
+    card.querySelectorAll('[data-tool-help]').forEach(b=>b.onclick=()=>showToolHelpModal(b.dataset.toolHelp,b.dataset.itemName||'món đồ này'));
   }
   function workbenchTabHtml(tab){
     if(tab==='repair'&&!getUpgradeEffects().repair)return '<div class="notice">Xây “Bàn sửa chữa” để mở chức năng này.</div>';
@@ -478,9 +567,9 @@
       const i=D.ITEM_MAP[id];if(!i||i.kind==='cottruyen')continue;
       if(tab==='repair'&&!i.repairCost)continue;
       const comps=Object.entries(i.components||{}).map(([m,n])=>`${D.MATERIALS[m]?.icon||''}${n}`).join(' ');
-      const canTool=hasTool(i.tool);
+      const canTool=hasTool(i.repairTool);
       const canRepair=tab!=='repair'||(canAfford(i.repairCost)&&canTool);
-      rows.push(`<div class="card"><div class="card-head"><div class="card-icon">${i.icon}</div><div><h4>${i.name} ×${q}</h4><span class="tag ${i.rarity>=4?'rare':''}">${rarityText(i.rarity)}</span></div></div>${tab==='dismantle'?`<p>Thu hồi dự kiến: ${comps||'Không có vật liệu cơ bản'}</p><button class="btn primary compact" data-dismantle="${id}">Tháo 1 món</button>`:`<p>Chi phí: ${costHtml(i.repairCost)}<br>Giá sau sửa: <b>${fmt(repairedSellValue(i))} xu</b>${!canTool?'<br><span class="tag warn">Thiếu công cụ</span>':''}</p><button class="btn primary compact" data-repair="${id}" ${canRepair?'':'disabled'}>Sửa 1 món</button>`}</div>`);
+      rows.push(`<div class="card"><div class="card-head"><div class="card-icon">${i.icon}</div><div><h4>${i.name} ×${q}</h4><span class="tag ${i.rarity>=4?'rare':''}">${rarityText(i.rarity)}</span></div></div>${tab==='dismantle'?`<p>Thu hồi dự kiến: ${comps||'Không có vật liệu cơ bản'}</p><button class="btn primary compact" data-dismantle="${id}">Tháo 1 món</button>`:`<p>Chi phí: ${costHtml(i.repairCost)}<br>Giá sau sửa: <b>${fmt(repairedSellValue(i))} xu</b>${!canTool?`<br><span class="tag warn">Cần ${toolInfo(i.repairTool).name}</span>`:''}</p>${!canTool?`<button class="btn ghost compact" data-tool-help="${i.repairTool}" data-item-name="${escapeHtml(i.name)}">Xem cách mở công cụ</button>`:`<button class="btn primary compact" data-repair="${id}" ${canRepair?'':'disabled'}>Sửa 1 món</button>`}`}</div>`);
     }
     return `<div class="panel-grid">${rows.length?rows.join(''):'<div class="card">Không có món phù hợp trong kho.</div>'}</div>`;
   }
@@ -499,7 +588,7 @@
   }
   function repairItem(id){
     const i=D.ITEM_MAP[id];if(!i?.repairCost||!state.storageItems[id])return;
-    if(!hasTool(i.tool))return toast('Thiếu công cụ phù hợp.'); if(!canAfford(i.repairCost))return toast('Chưa đủ vật liệu sửa chữa.');
+    if(!hasTool(i.repairTool)){showToolHelpModal(i.repairTool,i.name);return;} if(!canAfford(i.repairCost))return toast('Chưa đủ vật liệu sửa chữa.');
     payMaterials(i.repairCost);addItem(state.storageItems,id,-1);addItem(state.repairedStock,id,1);
     state.stats.repaired++;state.stats.repairedItems[id]=(state.stats.repairedItems[id]||0)+1;state.stats.repairedKinds[i.kind]=(state.stats.repairedKinds[i.kind]||0)+1;
     addXp(8+i.rarity*4);saveState();toast(`✨ Đã phục hồi ${i.name}.`);showWorkbenchModal('repair');
@@ -563,6 +652,50 @@
     card.querySelector('[data-close]').onclick=closeModal;
   }
 
+  function itemZones(itemId){return D.ITEM_MAP[itemId]?.zones||[]}
+  function zoneNames(ids){return [...new Set(ids)].map(id=>D.ZONES.find(z=>z.id===id)?.name).filter(Boolean)}
+  function missingCostText(cost){
+    return Object.entries(cost||{}).filter(([k,v])=>(k==='coin'?state.coin:state.materials[k]||0)<v).map(([k,v])=>`${k==='coin'?'🪙':D.MATERIALS[k]?.icon||''} còn thiếu ${Math.max(0,v-(k==='coin'?state.coin:state.materials[k]||0))}`).join(' • ');
+  }
+  function missionGuide(m){
+    const g={steps:[],zones:[],branch:null,short:'Mở Sổ nhiệm vụ để xem bước tiếp theo.'};
+    const addItems=obj=>{
+      const ids=Object.keys(obj||{});g.zones.push(...ids.flatMap(itemZones));
+      const names=ids.map(id=>`${D.ITEM_MAP[id]?.icon||'📦'} ${D.ITEM_MAP[id]?.name||id}`).join(', ');
+      if(names)g.steps.push(`Mở Bản đồ và đến ${zoneNames(g.zones).join(' hoặc ')} để tìm ${names}.`);
+    };
+    switch(m.type){
+      case'collectCount':g.steps.push('Mở Bản đồ, chọn khu đang mở và nhặt bất kỳ món nào có ích.','Khi xe gần đầy, bấm Về căn cứ để chuyển đồ vào kho.');break;
+      case'dismantleCount':g.steps.push('Nhặt đồ rồi mang về căn cứ.','Đến Xưởng tháo & sửa → tab Tháo rã → tháo từng món.');g.branch='Xưởng';break;
+      case'materials':{const mats=Object.keys(m.target).map(id=>`${D.MATERIALS[id]?.icon||''} ${D.MATERIALS[id]?.name}`).join(', ');g.steps.push(`Thu gom đồ có thể tháo ra ${mats}.`,'Về Xưởng → Tháo rã; vật liệu thu hồi sẽ tự cộng tiến độ.');g.branch='Xưởng';break;}
+      case'upgrade':{const u=D.UPGRADE_MAP[m.target];g.branch=u?.branch||'Kho';g.steps.push(`Về căn cứ → Bảng xây dựng → nhánh ${g.branch}.`,`Chọn “${u?.name||m.target}” và chuẩn bị đủ chi phí.${u?` ${missingCostText(u.cost)||'Hiện đã đủ tài nguyên.'}`:''}`);break;}
+      case'item':addItems({[m.target]:1});g.steps.push('Đứng gần món đồ và bấm Nhặt. Chỉ cần từng tìm thấy là được tính.');break;
+      case'items':addItems(m.target);g.steps.push('Nhặt đủ từng loại ghi trong nhiệm vụ; tiến độ không mất khi bán hoặc tháo rã.');break;
+      case'zoneCollect':g.zones=[m.target.zone];g.steps.push(`Mở Bản đồ → đi đến ${D.ZONES[m.target.zone-1]?.name}.`,`Nhặt bất kỳ ${m.target.count} món trong khu vực này.`);break;
+      case'repairItem':addItems({[m.target]:1});{const i=D.ITEM_MAP[m.target];g.steps.push(`Mang ${i?.name||'món đồ'} về kho.`,`Xây Bàn sửa chữa, chuẩn bị ${toolInfo(i?.repairTool).name} rồi vào Xưởng → Sửa chữa.`);g.branch='Xưởng';break;}
+      case'repairItemCount':addItems({[m.target.item]:m.target.count});{const i=D.ITEM_MAP[m.target.item];g.steps.push(`Mang đồ về kho rồi dùng ${toolInfo(i?.repairTool).name} tại Xưởng → Sửa chữa.`);g.branch='Xưởng';break;}
+      case'repairCount':g.steps.push('Nhặt các món có dòng “có thể sửa”.','Về Xưởng → Sửa chữa; nếu thiếu công cụ, nút sẽ ghi rõ tên và đường mở khóa.');g.branch='Xưởng';break;
+      case'mixed':if(m.target.items)addItems(m.target.items);if(m.target.repaired)addItems(m.target.repaired);if(m.target.materials)g.steps.push('Tháo rã đồ trong Xưởng để lấy đủ vật liệu còn thiếu.');if(m.target.repaired)g.steps.push('Món yêu cầu “sửa” phải hoàn thành trong tab Sửa chữa, chỉ nhặt thôi chưa đủ.');break;
+      case'sellTotal':g.steps.push('Mang đồ về căn cứ → mở Gian hàng.','Bán đồ nguyên chiếc, đồ đã sửa hoặc vật liệu cho đến khi đủ doanh thu.');break;
+      case'repairSellTotal':g.steps.push('Sửa đồ tại Xưởng để tăng giá trị.','Mở Gian hàng → Bán đồ đã sửa.');break;
+      case'materialSellTotal':g.steps.push('Tháo rã đồ để thu hồi vật liệu.','Mở Gian hàng → Bán vật liệu.');break;
+      case'metalRecovered':g.steps.push('Ưu tiên nhặt đồ sắt, nhôm và đồng.','Về Xưởng → Tháo rã; chỉ lượng kim loại thu hồi mới được tính.');break;
+      case'tripWeight':g.steps.push('Nâng xe để tăng tải trọng.','Trong một chuyến, mang đủ số kg yêu cầu rồi bấm Về căn cứ.');g.branch='Xe';break;
+      case'onlineWins':g.steps.push('Về căn cứ → Trạm thử thách online.','Tạo phòng hoặc vào bằng link, cùng đội hoàn thành mục tiêu trước khi hết giờ.');break;
+      case'dailyOrders':g.steps.push('Về căn cứ → Bảng đơn hàng.','Chuẩn bị đúng vật liệu hoặc đồ yêu cầu rồi bấm Giao đơn hàng.');break;
+      case'speedTrip':g.steps.push('Chọn khu có nhiều đồ nhẹ.','Nhặt đủ 25 món và quay về trước 6 phút; không cần bán đồ.');break;
+      case'rareTypes':g.steps.push('Khám phá các khu mới và tìm đồ có quầng sáng.','Mỗi loại đồ quý khác nhau chỉ tính một lần.');break;
+      case'repairKind':g.steps.push('Ưu tiên nhặt đồ điện tử như đèn, quạt, radio, máy in.','Sửa tại Xưởng; cần Bộ tua vít.');g.branch='Xưởng';break;
+      case'level':g.steps.push('Làm nhiệm vụ, thu gom, tháo rã, sửa chữa và chơi online để nhận XP.');break;
+      default:g.steps.push(m.text);
+    }
+    g.zones=[...new Set(g.zones)].filter(id=>id<=state.chapter);
+    const first=g.steps[0]||m.text;g.short=first.replace(/<[^>]+>/g,'').replace(/\.$/,'');return g;
+  }
+  function missionGuideHtml(m){
+    const g=missionGuide(m);return `<div class="mission-guide"><b>🧭 Cách làm rõ ràng</b><ol>${g.steps.map(x=>`<li>${x}</li>`).join('')}</ol><div class="card-actions">${g.zones.length?`<button class="btn accent compact" data-mission-zone="${g.zones[0]}">🗺️ Đi ${D.ZONES[g.zones[0]-1]?.name}</button>`:''}${g.branch?`<button class="btn ghost compact" data-mission-build="${g.branch}">🏗️ Mở ${g.branch}</button>`:''}</div></div>`;
+  }
+
   function showMissionsModal(chapter=state.chapter){
     const tabs=D.CHAPTERS.filter(c=>c.id<=state.chapter).map(c=>({id:String(c.id),label:`${c.id}. ${c.name}`}));
     const c=D.CHAPTERS[chapter-1];const missions=D.MISSIONS.filter(m=>m.chapter===chapter);
@@ -571,10 +704,12 @@
     card.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showMissionsModal(Number(b.dataset.tab)));
     card.querySelectorAll('[data-select-mission]').forEach(b=>b.onclick=()=>{state.selectedMission=b.dataset.selectMission;saveState();updateHud();showMissionsModal(chapter)});
     card.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>claimMission(b.dataset.claim));
+    card.querySelectorAll('[data-mission-zone]').forEach(b=>b.onclick=()=>startExpedition(Number(b.dataset.missionZone)));
+    card.querySelectorAll('[data-mission-build]').forEach(b=>b.onclick=()=>showBuildModal(b.dataset.missionBuild));
   }
   function missionCardHtml(m){
     const p=missionProgress(m);const done=p.current>=p.target;const claimed=!!state.missionClaims[m.id];const selected=state.selectedMission===m.id;
-    return `<div class="card mission-card ${claimed?'completed':''} ${selected?'highlight':''}"><div class="card-head"><div class="card-icon">${m.story?'⭐':'📌'}</div><div><h4>${m.title}</h4><span class="mission-status">${claimed?'✓ Đã nhận thưởng':done?'Sẵn sàng nhận':'Đang thực hiện'}</span></div></div><p>${m.text}</p><div class="progress"><i style="width:${Math.min(100,p.current/p.target*100)}%"></i></div><p>${p.label}</p><div class="reward">Thưởng: ${rewardText(m.reward)}</div><div class="card-actions">${!claimed&&!selected?`<button class="btn ghost compact" data-select-mission="${m.id}">Theo dõi</button>`:''}${!claimed&&done?`<button class="btn primary compact" data-claim="${m.id}">Nhận thưởng</button>`:''}</div></div>`;
+    return `<div class="card mission-card ${claimed?'completed':''} ${selected?'highlight':''}"><div class="card-head"><div class="card-icon">${m.story?'⭐':'📌'}</div><div><h4>${m.title}</h4><span class="mission-status">${claimed?'✓ Đã nhận thưởng':done?'Sẵn sàng nhận':selected?'🎯 Đang theo dõi':'Đang thực hiện'}</span></div></div><p><b>Mục tiêu:</b> ${m.text}</p>${!claimed?missionGuideHtml(m):''}<div class="progress"><i style="width:${Math.min(100,p.current/p.target*100)}%"></i></div><p><b>Tiến độ:</b> ${p.label}</p><div class="reward">Thưởng: ${rewardText(m.reward)}</div><div class="card-actions">${!claimed&&!selected?`<button class="btn ghost compact" data-select-mission="${m.id}">Theo dõi nhiệm vụ</button>`:''}${!claimed&&done?`<button class="btn primary compact" data-claim="${m.id}">Nhận thưởng</button>`:''}</div></div>`;
   }
   function rewardText(r){return Object.entries(r).map(([k,v])=>k==='coin'?`🪙 ${fmt(v)}`:k==='xp'?`⭐ ${fmt(v)} XP`:`${D.MATERIALS[k]?.icon||''} ${v}`).join(' • ')}
   function missionProgress(m){
@@ -619,7 +754,8 @@
   }
 
   function showMapModal(){
-    const html=`<h2>🗺️ Bản đồ thị trấn</h2><p class="modal-subtitle">Mỗi chuyến có đồ và giá trị khác nhau. Tải trọng tăng theo nâng cấp xe.</p><div class="zone-grid">${D.ZONES.map(z=>`<div class="card zone-card ${z.unlockChapter>state.chapter?'locked':''}"><div class="zone-color" style="background:${z.color}"></div><span class="difficulty">Độ khó ${z.difficulty}/5</span><h4>${z.name}</h4><p>${z.description}</p><div class="tag-row"><span class="tag">${z.subtitle}</span><span class="tag">Tải xe ${carryLimit()} kg</span></div><div class="card-actions"><button class="btn primary compact" data-zone="${z.id}" ${z.unlockChapter<=state.chapter?'':'disabled'}>${z.unlockChapter<=state.chapter?'Đi thu gom':`Mở ở chương ${z.unlockChapter}`}</button></div></div>`).join('')}</div>`;
+    const tracked=D.MISSIONS.find(x=>x.id===state.selectedMission), guide=tracked?missionGuide(tracked):{zones:[]};
+    const html=`<h2>🗺️ Bản đồ thị trấn</h2><p class="modal-subtitle">Khu có biểu tượng 🎯 chứa mục tiêu của nhiệm vụ đang theo dõi.</p><div class="zone-grid">${D.ZONES.map(z=>{const target=guide.zones.includes(z.id);return`<div class="card zone-card ${z.unlockChapter>state.chapter?'locked':''} ${target?'mission-zone':''}"><div class="zone-color" style="background:${z.color}"></div><span class="difficulty">${target?'🎯 Mục tiêu ở đây':`Độ khó ${z.difficulty}/5`}</span><h4>${z.name}</h4><p>${z.description}</p>${target?`<div class="mission-map-hint"><b>${tracked.title}</b><span>${guide.short}</span></div>`:''}<div class="tag-row"><span class="tag">${z.subtitle}</span><span class="tag">Tải xe ${carryLimit()} kg</span></div><div class="card-actions"><button class="btn ${target?'accent':'primary'} compact" data-zone="${z.id}" ${z.unlockChapter<=state.chapter?'':'disabled'}>${z.unlockChapter<=state.chapter?(target?'Đi làm nhiệm vụ':'Đi thu gom'):`Mở ở chương ${z.unlockChapter}`}</button></div></div>`}).join('')}</div>`;
     const card=modal(html);card.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>startExpedition(Number(b.dataset.zone)));
   }
 
@@ -650,7 +786,7 @@
       <div class="tutorial-step"><b>4. Xây căn cứ</b><span>Dùng tiền và vật liệu nâng kho, xưởng, xe, công cụ và công trình cộng đồng.</span></div>
       <div class="tutorial-step"><b>5. Theo cốt truyện</b><span>Hoàn thành nhiệm vụ chính của từng chương để mở khu vực mới.</span></div>
       <div class="tutorial-step"><b>6. Chơi cùng bạn</b><span>Tạo phòng, sao chép link và gửi bạn. Cả đội cùng hoàn thành thử thách.</span></div>
-    </div><h3>Điều khiển</h3><p>Điện thoại: joystick trái, các nút bên phải. Máy tính: WASD/phím mũi tên, E hoặc Space để tương tác, Shift để chạy, B mở túi.</p><footer class="inline-footer">Game không có chiến đấu và không có chat tự do. Trẻ chỉ giao tiếp bằng hoạt động hợp tác trong phòng.</footer>`);
+    </div><h3>🧰 Công cụ dùng để làm gì?</h3><div class="tool-guide-grid">${Object.entries(TOOL_INFO).filter(([id],idx,arr)=>arr.findIndex(x=>x[1].upgrade===arr[idx][1].upgrade)===idx).map(([id,t])=>`<div class="tool-guide-item"><b>${t.icon} ${t.name}</b><span>${t.use}</span><small>Mở tại Bảng xây dựng → Công cụ</small></div>`).join('')}</div><div class="notice" style="margin-top:12px"><b>Quan trọng:</b> Búa, tua vít và cờ lê chỉ cần khi <b>sửa đồ tại xưởng</b>. Bạn vẫn nhặt được ghế, đèn, xe đạp… bình thường. Chỉ Mô-tơ công nghiệp và Máy chủ cũ mới cần Tời nâng mini để nhặt.</div><h3>Điều khiển</h3><p>Điện thoại: joystick trái, các nút bên phải. Máy tính: WASD/phím mũi tên, E hoặc Space để tương tác, Shift để chạy, B mở túi.</p><footer class="inline-footer">Game không có chiến đấu và không có chat tự do. Trẻ chỉ giao tiếp bằng hoạt động hợp tác trong phòng.</footer>`);
   }
 
   function showSettings(){
@@ -724,7 +860,7 @@
   async function copyText(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch{prompt('Sao chép đường link này:',text)}}
 
   function startOnlineGame(){
-    if(!online?.snapshot)return;mode='online';currentZone=online.snapshot.zone;world={width:online.snapshot.world.width,height:online.snapshot.world.height,bg:D.ZONES[currentZone-1].bg,obstacles:online.snapshot.world.obstacles||[],stations:[],items:[]};
+    if(!online?.snapshot)return;mode='online';currentZone=online.snapshot.zone;world={width:online.snapshot.world.width,height:online.snapshot.world.height,bg:zoneTheme(currentZone).ground||D.ZONES[currentZone-1].bg,roadStyle:zoneTheme(currentZone).road,obstacles:online.snapshot.world.obstacles||[],ambient:online.snapshot.world.ambient||[],stations:[],items:[]};
     const me=online.snapshot.players.find(p=>p.id===online.playerId);player.x=me?.x||100;player.y=me?.y||world.height/2;player.target=null;online.rewarded=false;
     switchScreen('game');els.onlineBanner.classList.remove('hidden');els.returnBtn.querySelector('span').textContent='Rời phòng';updateHud();toast('Thử thách bắt đầu! Cả đội dùng chung mục tiêu.');
   }
@@ -746,7 +882,8 @@
     const w=mode==='expedition'?tripWeight():0,limit=carryLimit();els.weightText.textContent=mode==='expedition'?`${w.toFixed(1)}/${limit} kg`:`Xe ${limit} kg`;
     els.weightBar.style.width=`${mode==='expedition'?Math.min(100,w/limit*100):0}%`;els.weightBar.parentElement.parentElement.classList.toggle('over',w>=limit*.95);
     els.zoneTitle.textContent=mode==='base'?'Căn cứ Xưởng Tái Sinh':mode==='online'?`Thử thách: ${D.ZONES[currentZone-1]?.name}`:D.ZONES[currentZone-1]?.name||'';
-    const m=D.MISSIONS.find(x=>x.id===state.selectedMission);els.objectiveMini.textContent=m?`${m.story?'⭐':'📌'} ${m.title}: ${missionProgress(m).label}`:'Chọn nhiệm vụ để theo dõi.';
+    const m=D.MISSIONS.find(x=>x.id===state.selectedMission);
+    if(m){const p=missionProgress(m),g=missionGuide(m);els.objectiveMini.textContent=`${m.story?'⭐':'📌'} ${m.title} • ${g.short} • ${p.label}`;els.objectiveMini.title=g.steps.join(' → ')}else{els.objectiveMini.textContent='Chọn nhiệm vụ để theo dõi.'}
     els.timerPill.classList.toggle('hidden',mode==='base');els.returnBtn.classList.toggle('hidden',mode==='base');
     els.onlineBanner.classList.toggle('hidden',mode!=='online');
   }
@@ -765,6 +902,7 @@
     const muddy=world.obstacles?.some(o=>o.type==='mud'&&pointInRect(nx,ny,o));if(muddy){nx=player.x+(nx-player.x)*.48;ny=player.y+(ny-player.y)*.48}
     if(!collides(nx,ny)){player.x=nx;player.y=ny}
     if(Math.abs(input.x)>.05)player.facing=Math.sign(input.x);
+    updateAmbientEntities(dt);
     if(mode==='online'&&online?.connected&&performance.now()-online.lastMoveSent>90){online.lastMoveSent=performance.now();online.send('move',{x:player.x,y:player.y,facing:player.facing,moving:player.moving})}
     const {w,h}=viewSize();camera.x=clamp(player.x-w/2,0,Math.max(0,world.width-w));camera.y=clamp(player.y-h/2,0,Math.max(0,world.height-h));
     scanNearest();updateTimerText();saveTimer+=dt;if(saveTimer>20){saveTimer=0;state.stats.playSeconds+=20;saveState()}
@@ -781,9 +919,26 @@
   }
   function draw(){
     if(screen!=='game'||!world)return;const {w,h}=viewSize();ctx.clearRect(0,0,w,h);ctx.fillStyle=world.bg||'#dff6ed';ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(-camera.x,-camera.y);
-    drawGround(world);drawObstacles(world.obstacles||[]);if(mode==='base')drawBaseDetails();
+    drawGround(world);drawGroundObstacles(world.obstacles||[]);drawTallObstacles(world.obstacles||[]);if(mode==='base')drawBaseDetails();
+    drawAmbientEntities(world.ambient||[]);
     const list=mode==='online'?(online?.snapshot?.items||[]):world.items||[];for(const wi of list)if(!wi.collected)drawWorldItem(wi);
     if(mode==='online')drawOnlinePlayers();else drawPlayer(player,'#2f8f6d',state?.profile?.name||'Bạn',state?.profile?.avatar||'nv01');ctx.restore();drawMinimap();
+  }
+  function updateAmbientEntities(dt){
+    for(const a of world?.ambient||[]){
+      const ox=a.x,oy=a.y;a.x+=a.vx*dt;a.y+=a.vy*dt;
+      const tooFar=Math.hypot(a.x-a.homeX,a.y-a.homeY)>180, blocked=(world.obstacles||[]).some(o=>o.type==='building'&&pointInRect(a.x,a.y,o,22));
+      if(a.x<60||a.x>world.width-60||tooFar||blocked){a.vx*=-1;a.x=ox}
+      if(a.y<70||a.y>world.height-70||blocked){a.vy*=-1;a.y=oy}
+      if(Math.abs(a.vy)<2)a.vy=Math.sin(performance.now()/1800+a.phase)*5;
+    }
+  }
+  function drawAmbientEntities(list){
+    for(const a of [...list].sort((x,y)=>x.y-y.y)){
+      const img=worldImages[a.asset];if(!imageReady(img))continue;const frame=Math.floor((performance.now()+a.phase)/170)%a.frames;
+      const row=Math.abs(a.vy)>Math.abs(a.vx)?(a.vy>0?0:1):(a.vx>0?2:3);
+      ctx.save();ctx.imageSmoothingEnabled=false;const dw=a.fw*a.scale,dh=a.fh*a.scale;ctx.drawImage(img,frame*a.fw,row*a.fh,a.fw,a.fh,a.x-dw/2,a.y-dh*.72,dw,dh);ctx.restore();
+    }
   }
   function roadStyleForWorld(w) {
     if (w?.roadStyle) return w.roadStyle;
@@ -851,57 +1006,86 @@
     }
   }
   function drawGround(w){
-    ctx.fillStyle=w.bg||'#dff6ed';ctx.fillRect(0,0,w.width,w.height);
-    ctx.strokeStyle='rgba(47,143,109,.045)';ctx.lineWidth=1;
-    for(let x=0;x<w.width;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,w.height);ctx.stroke()}
-    for(let y=0;y<w.height;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w.width,y);ctx.stroke()}
-    if(mode==='base'){drawBasePaths(w);return;}
-    const roadY=w.height/2-92, style=roadStyleForWorld(w);
-    const roadImg=worldImages[`road_${style}`]||worldImages.road_asphalt;
-    const pave=worldImages.road_pavement;
-    ctx.fillStyle=style==='dirt'?'#a47d56':style==='stone'?'#9da3a5':'#59625f';
-    ctx.fillRect(0,roadY,w.width,180);
-    drawTextureStrip(roadImg,0,roadY,w.width,180,300);
-    ctx.fillStyle='#c9c9bf';ctx.fillRect(0,roadY-38,w.width,38);ctx.fillRect(0,roadY+180,w.width,38);
-    drawTextureStrip(pave,0,roadY-38,w.width,38,150);
-    drawTextureStrip(pave,0,roadY+180,w.width,38,150);
-    if(style==='asphalt'||style==='concrete'){
-      ctx.fillStyle='rgba(255,245,176,.85)';
-      for(let x=35;x<w.width;x+=145)ctx.fillRect(x,roadY+86,76,6);
-      for(let x=480;x<w.width;x+=960){
-        ctx.fillStyle='rgba(255,255,255,.8)';
-        for(let i=0;i<6;i++)ctx.fillRect(x+i*18,roadY+18,10,144);
-      }
-    }
+    const theme=zoneTheme(currentZone||1);ctx.fillStyle=w.bg||theme.ground||'#dff6ed';ctx.fillRect(0,0,w.width,w.height);
+    // Những mảng cỏ/đất mềm giúp nền bớt phẳng nhưng không tạo lưới kỹ thuật.
+    const seed=(currentZone||1)*97+(state?.day||1)*13;
+    for(let i=0;i<34;i++){const x=(Math.sin(seed+i*17)*.5+.5)*w.width,y=(Math.cos(seed+i*29)*.5+.5)*w.height,r=25+(i%5)*11;ctx.fillStyle=i%3===0?'rgba(255,255,255,.12)':'rgba(64,134,90,.055)';ctx.beginPath();ctx.ellipse(x,y,r*1.8,r,0,0,Math.PI*2);ctx.fill()}
+    if(mode==='base'){drawBasePaths(w);drawBaseYardDetails();return;}
+    const roadY=w.height/2-92,style=roadStyleForWorld(w);
+    // Vỉa hè và bó vỉa được vẽ sạch, không kéo giãn texture 3D.
+    ctx.fillStyle='#d5d3c8';ctx.fillRect(0,roadY-46,w.width,46);ctx.fillRect(0,roadY+180,w.width,46);
+    ctx.fillStyle=style==='dirt'?'#a8784e':style==='stone'?'#85898e':style==='pavement'?'#777b78':'#4f5554';ctx.fillRect(0,roadY,w.width,180);
+    ctx.fillStyle='rgba(255,255,255,.10)';for(let x=0;x<w.width;x+=96)ctx.fillRect(x,roadY+(x/96%2?8:150),72,5);
+    ctx.strokeStyle='rgba(65,68,64,.30)';ctx.lineWidth=2;for(let x=0;x<w.width;x+=72){ctx.beginPath();ctx.moveTo(x,roadY-46);ctx.lineTo(x,roadY);ctx.moveTo(x,roadY+180);ctx.lineTo(x,roadY+226);ctx.stroke()}
+    if(style==='asphalt'||style==='concrete'){ctx.fillStyle='rgba(255,239,139,.9)';for(let x=35;x<w.width;x+=145)ctx.fillRect(x,roadY+86,76,6);for(let x=470;x<w.width;x+=980){ctx.fillStyle='rgba(255,255,255,.78)';for(let i=0;i<6;i++)ctx.fillRect(x+i*18,roadY+18,10,144)}}
     drawRoadsideDecor(w,roadY,style);
   }
-  function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
+  function drawBaseYardDetails(){
+    ctx.fillStyle='rgba(105,173,115,.16)';for(let x=90;x<1700;x+=170){ctx.beginPath();ctx.arc(x,1060+(x%3)*12,38,0,Math.PI*2);ctx.fill()}
+    drawFriendlyMascot('slimeGreen',610,1050,0);drawFriendlyMascot('slimeBlue',690,1050,240);drawFriendlyMascot('slimePink',770,1050,480);
+  }
+  function drawFriendlyMascot(key,x,y,phase){const img=worldImages[key];if(!imageReady(img))return;const f=Math.floor((performance.now()+phase)/190)%6;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,f*64,0,64,64,x-32,y-52,64,64);ctx.restore()}
+  function roundRect(x,y,w,h,r,fill,stroke){
+    const radius=Math.max(0,Math.min(r||0,Math.abs(w)/2,Math.abs(h)/2));
+    ctx.beginPath();ctx.moveTo(x+radius,y);ctx.arcTo(x+w,y,x+w,y+h,radius);ctx.arcTo(x+w,y+h,x,y+h,radius);ctx.arcTo(x,y+h,x,y,radius);ctx.arcTo(x,y,x+w,y,radius);ctx.closePath();
+    if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}
+  }
+
   function drawBuilding(o){
     const palette={
-      house:['#ffe4b5','#d96f5f'],shop:['#ffe1a8','#f09a4a'],market:['#ffd49b','#d75b68'],factory:['#cbd4da','#72838f'],warehouse:['#ded2bf','#907a64'],garage:['#d7dfda','#6e847a'],
-      school:['#f4dfb8','#b85e55'],library:['#ead9c9','#85614d'],pavilion:['#d8efcf','#5ca175'],tech:['#dceeff','#4b8ed3'],office:['#d9e5e8','#6a818c'],beach:['#fff1c8','#42a5b5'],cafe:['#ffddc2','#ef8d73']
+      house:['#f8dfad','#d66f5f','#fff1ca'],shop:['#f8d79e','#ed9646','#fff3d0'],market:['#ffd394','#cf6470','#fff2ce'],factory:['#cbd5d8','#667b86','#eef3f2'],warehouse:['#ddd0bc','#87715f','#f1e8d9'],garage:['#d6dfd8','#687f74','#edf4ef'],
+      school:['#f2dfb8','#b85c55','#fff4d7'],library:['#e9d8c8','#82604e','#f8eee4'],pavilion:['#d8edcd','#559d72','#eff9e9'],tech:['#dceefa','#4d8ed1','#f2fbff'],office:['#dae5e8','#697f89','#f1f6f7'],beach:['#fff0c4','#43a3b1','#fff9df'],cafe:['#ffdcc1','#ed8b70','#fff3e7']
     };
-    const [body,roof]=palette[o.style]||palette.house;
+    const [body,roof,trim]=palette[o.style]||palette.house;
+    const industrial=['factory','warehouse','garage','tech','office'].includes(o.style);
+    const market=['shop','market','cafe'].includes(o.style);
     ctx.save();
-    ctx.fillStyle='rgba(35,65,55,.18)';ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h+14,o.w*.47,22,0,0,Math.PI*2);ctx.fill();
-    roundRect(o.x,o.y+35,o.w,o.h-35,15,body,'rgba(75,100,90,.35)');
-    ctx.beginPath();ctx.moveTo(o.x-12,o.y+55);ctx.lineTo(o.x+o.w/2,o.y-20);ctx.lineTo(o.x+o.w+12,o.y+55);ctx.lineTo(o.x+o.w-8,o.y+78);ctx.lineTo(o.x+8,o.y+78);ctx.closePath();ctx.fillStyle=roof;ctx.fill();ctx.strokeStyle='rgba(90,55,45,.28)';ctx.stroke();
-    const winY=o.y+95,winW=Math.max(30,Math.min(52,o.w*.16));
-    for(let i=0;i<2;i++){const wx=o.x+30+i*(o.w-winW-60);roundRect(wx,winY,winW,38,7,'#bce6f1','#668f99');ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(wx+winW/2-2,winY+2,4,34)}
-    const doorW=Math.max(42,Math.min(62,o.w*.2));roundRect(o.x+o.w/2-doorW/2,o.y+o.h-72,doorW,72,9,'#8d694f','#664b39');ctx.fillStyle='#f5cf63';ctx.beginPath();ctx.arc(o.x+o.w/2+doorW*.28,o.y+o.h-36,3,0,Math.PI*2);ctx.fill();
-    if(o.style==='shop'||o.style==='market'||o.style==='cafe'){ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(o.x+18,o.y+61,o.w-36,24);ctx.fillStyle=roof;for(let i=0;i<6;i++)ctx.fillRect(o.x+22+i*(o.w-44)/6,o.y+61,(o.w-44)/12,24)}
-    if(o.style==='factory'||o.style==='warehouse'){ctx.fillStyle='#697b83';ctx.fillRect(o.x+o.w-55,o.y-12,25,58);ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.arc(o.x+o.w-42,o.y-20,13,0,Math.PI*2);ctx.fill()}
-    ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#35574d';ctx.fillText(o.label||'',o.x+o.w/2,o.y+o.h+36);ctx.textAlign='left';ctx.restore();
+    ctx.fillStyle='rgba(32,62,50,.17)';ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h+15,o.w*.46,20,0,0,Math.PI*2);ctx.fill();
+    roundRect(o.x,o.y+39,o.w,o.h-39,14,body,'rgba(67,92,81,.34)');
+    if(industrial){
+      ctx.fillStyle=roof;ctx.fillRect(o.x-5,o.y+18,o.w+10,46);ctx.fillStyle=trim;ctx.fillRect(o.x+10,o.y+29,o.w-20,8);
+      for(let x=o.x+24;x<o.x+o.w-20;x+=48){ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(x,o.y+66,28,18)}
+    }else{
+      ctx.beginPath();ctx.moveTo(o.x-12,o.y+58);ctx.lineTo(o.x+o.w/2,o.y-18);ctx.lineTo(o.x+o.w+12,o.y+58);ctx.lineTo(o.x+o.w-7,o.y+79);ctx.lineTo(o.x+7,o.y+79);ctx.closePath();ctx.fillStyle=roof;ctx.fill();ctx.strokeStyle='rgba(84,54,45,.25)';ctx.stroke();
+    }
+    const winY=o.y+(industrial?82:100),winW=Math.max(30,Math.min(50,o.w*.15));
+    for(let i=0;i<2;i++){const wx=o.x+30+i*(o.w-winW-60);roundRect(wx,winY,winW,38,7,'#b9e2ed','#668b94');ctx.fillStyle='rgba(255,255,255,.67)';ctx.fillRect(wx+winW/2-2,winY+2,4,34)}
+    const doorW=Math.max(42,Math.min(62,o.w*.2)),doorY=o.y+o.h-72;roundRect(o.x+o.w/2-doorW/2,doorY,doorW,72,8,'#8b674d','#634935');ctx.fillStyle='#f6cf64';ctx.beginPath();ctx.arc(o.x+o.w/2+doorW*.28,doorY+36,3,0,Math.PI*2);ctx.fill();
+    if(market){ctx.fillStyle='rgba(255,255,255,.93)';ctx.fillRect(o.x+18,o.y+63,o.w-36,23);ctx.fillStyle=roof;for(let i=0;i<6;i++)ctx.fillRect(o.x+22+i*(o.w-44)/6,o.y+63,(o.w-44)/12,23)}
+    if(o.style==='factory'||o.style==='warehouse'){ctx.fillStyle='#657780';ctx.fillRect(o.x+o.w-54,o.y-10,24,61);ctx.fillStyle='rgba(255,255,255,.42)';ctx.beginPath();ctx.arc(o.x+o.w-42,o.y-18,12,0,Math.PI*2);ctx.fill()}
+    if(o.style==='school'||o.style==='library'){ctx.fillStyle=trim;ctx.fillRect(o.x+o.w/2-35,o.y+72,70,20);ctx.font='15px serif';ctx.textAlign='center';ctx.fillStyle='#735744';ctx.fillText(o.style==='school'?'📚':'📖',o.x+o.w/2,o.y+88)}
+    ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillStyle='#315247';ctx.fillText(o.label||'',o.x+o.w/2,o.y+o.h+35);ctx.textAlign='left';ctx.restore();
   }
-  function drawObstacles(obs){
+
+  function drawBuildingLot(o){
+    const industrial=['factory','warehouse','garage','tech','office'].includes(o.style), market=['shop','market','cafe'].includes(o.style);
+    const lot=o.lot||{x:o.x-24,y:o.y-24,w:o.w+48,h:o.h+68};
+    roundRect(lot.x,lot.y,lot.w,lot.h,18,industrial?'#c9cfca':market?'#eadcbd':'#d5e9c8','rgba(69,105,83,.22)');
+    // Lối đi luôn nằm trước cửa và cây hoa chỉ ở hai bên, không đè mặt tiền.
+    ctx.fillStyle=industrial?'#aeb6b1':'#d9d2b9';ctx.fillRect(o.x+o.w/2-28,o.y+o.h-12,56,lot.y+lot.h-(o.y+o.h)+12);
+    if(!industrial){for(const side of[-1,1]){const bx=side<0?lot.x+12:lot.x+lot.w-28;ctx.fillStyle='#73b877';for(let j=0;j<3;j++){ctx.beginPath();ctx.arc(bx,lot.y+28+j*28,10,0,Math.PI*2);ctx.fill()}ctx.font='13px serif';ctx.fillText('🌼',bx-7,lot.y+32)}}
+    if(market){ctx.fillStyle='rgba(196,111,68,.18)';ctx.fillRect(lot.x+8,lot.y+lot.h-20,lot.w-16,12)}
+  }
+  function drawGroundObstacles(obs){
     for(const o of obs){
-      if(o.type==='building'){drawBuilding(o);continue;}
-      if(o.type==='mud'){roundRect(o.x,o.y,o.w,o.h,28,'rgba(145,113,75,.30)');ctx.fillStyle='rgba(104,78,49,.18)';for(let i=0;i<5;i++)ctx.fillRect(o.x+15+i*o.w/5,o.y+o.h*.45,25,7);continue;}
-      if(o.type==='garden'){roundRect(o.x,o.y,o.w,o.h,24,'#acd990','#6da874');for(let i=0;i<8;i++){ctx.font='28px serif';ctx.fillText(i%2?'🌼':'🌳',o.x+20+(i%4)*Math.max(50,o.w/4),o.y+45+Math.floor(i/4)*Math.max(55,o.h/2))}continue;}
-      if(o.type==='tree'){ctx.fillStyle='rgba(34,75,56,.16)';ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h*.83,o.w*.4,o.h*.18,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#7b5a3b';ctx.fillRect(o.x+o.w*.46,o.y+o.h*.48,o.w*.09,o.h*.42);for(const [dx,dy,r] of [[.33,.34,.28],[.62,.34,.28],[.48,.18,.30]]){ctx.beginPath();ctx.arc(o.x+o.w*dx,o.y+o.h*dy,Math.min(o.w,o.h)*r,0,Math.PI*2);ctx.fillStyle='#68b77e';ctx.fill()}continue;}
-      if(o.type==='pond'){roundRect(o.x,o.y,o.w,o.h,38,'#8fd4e9','#61a9bf');ctx.strokeStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(o.x+o.w*.35,o.y+o.h*.48,18,0,Math.PI);ctx.stroke();ctx.font='22px serif';ctx.fillText('🪷',o.x+o.w*.68,o.y+o.h*.58);continue;}
-      if(o.type==='crate'){roundRect(o.x,o.y,o.w,o.h,9,'#b98a59','#795936');ctx.strokeStyle='rgba(90,55,30,.5)';ctx.beginPath();ctx.moveTo(o.x+10,o.y+10);ctx.lineTo(o.x+o.w-10,o.y+o.h-10);ctx.moveTo(o.x+o.w-10,o.y+10);ctx.lineTo(o.x+10,o.y+o.h-10);ctx.stroke();continue;}
-      roundRect(o.x,o.y,o.w,o.h,18,'#b8cbbf','#759987');
+      if(o.type==='building')drawBuildingLot(o);
+      else if(o.type==='garden'){roundRect(o.x,o.y,o.w,o.h,22,'#9fd584','#67a66b');for(let i=0;i<8;i++){ctx.font='21px serif';ctx.fillText(i%2?'🌼':'🌿',o.x+18+(i%4)*Math.max(38,o.w/4),o.y+35+Math.floor(i/4)*Math.max(42,o.h/2))}}
+      else if(o.type==='bridge'){roundRect(o.x,o.y,o.w,o.h,28,'#73bdd0','#4c92a7');ctx.fillStyle='rgba(255,255,255,.24)';for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(o.x+35+k*52,o.y+28+(k%2)*34,22,0,Math.PI);ctx.strokeStyle='rgba(255,255,255,.5)';ctx.stroke()}drawWorldAsset(currentZone===8?'bridgeStone':'bridgeWood',o.x+8,o.y+30,o.w-16,o.h-42,false,1)}
+      else if(o.type==='mud'){roundRect(o.x,o.y,o.w,o.h,28,'rgba(145,113,75,.30)');}
+    }
+  }
+  function drawTallObstacles(obs){
+    const tall=obs.filter(o=>!['garden','bridge','mud'].includes(o.type)).sort((a,b)=>(a.y+a.h)-(b.y+b.h));
+    for(const o of tall){
+      if(o.type==='building'){drawBuilding(o);continue}
+      if(o.type==='tree'){drawWorldAsset('pixelTree',o.x,o.y,o.w,o.h,false,.96);continue}
+      if(o.type==='plant'){drawWorldAsset('pixelPlant',o.x,o.y,o.w,o.h,false,.96);continue}
+      if(o.type==='rock'){drawWorldAsset('pixelRock',o.x,o.y,o.w,o.h,false,.95);continue}
+      if(o.type==='log'){drawWorldAsset('pixelLog',o.x,o.y,o.w,o.h,false,.94);continue}
+      if(o.type==='ruin'){drawWorldAsset('pixelRuin',o.x,o.y,o.w,o.h,false,.9);continue}
+      if(o.type==='bench'){drawWorldAsset('bench',o.x,o.y,o.w,o.h,false,.95);continue}
+      if(o.type==='pallet'){drawWorldAsset('pallet',o.x,o.y,o.w,o.h,false,.95);continue}
+      if(o.type==='crate'){roundRect(o.x,o.y,o.w,o.h,9,'#b98a59','#795936');ctx.strokeStyle='rgba(90,55,30,.5)';ctx.beginPath();ctx.moveTo(o.x+8,o.y+8);ctx.lineTo(o.x+o.w-8,o.y+o.h-8);ctx.moveTo(o.x+o.w-8,o.y+8);ctx.lineTo(o.x+8,o.y+o.h-8);ctx.stroke();continue}
     }
   }
   function drawBaseDetails(){
@@ -911,9 +1095,11 @@
   function drawWorldItem(wi){
     const i=D.ITEM_MAP[wi.itemId];if(!i)return;const bob=Math.sin(performance.now()/400+(wi.phase||0))*3;
     if(wi.sparkle||i.rarity>=4){ctx.beginPath();ctx.arc(wi.x,wi.y,30+Math.sin(performance.now()/300)*4,0,Math.PI*2);ctx.fillStyle='rgba(255,222,110,.32)';ctx.fill()}
-    ctx.font='30px serif';ctx.textAlign='center';ctx.fillText(i.icon,wi.x,wi.y+bob+10);
-    const near=Math.hypot(player.x-wi.x,player.y-wi.y)<175;
-    if(near||wi.sparkle){ctx.font='bold 10px sans-serif';ctx.fillStyle='rgba(25,53,45,.88)';ctx.fillText(i.name,wi.x,wi.y+31)}ctx.textAlign='left';
+    ctx.fillStyle='rgba(255,255,255,.78)';ctx.beginPath();ctx.arc(wi.x,wi.y+bob,18,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(61,112,91,.22)';ctx.stroke();
+    ctx.font='24px serif';ctx.textAlign='center';ctx.fillText(i.icon,wi.x,wi.y+bob+8);
+    if(i.pickupTool&&!hasTool(i.pickupTool)){ctx.font='13px sans-serif';ctx.fillText('🔒',wi.x+15,wi.y+bob-12)}
+    const near=Math.hypot(player.x-wi.x,player.y-wi.y)<150;
+    if(near||wi.sparkle){ctx.font='bold 10px sans-serif';ctx.fillStyle='rgba(25,53,45,.90)';ctx.fillText(i.name,wi.x,wi.y+29)}ctx.textAlign='left';
   }
   function drawPlayer(p,color,name,avatarId){
     const id=ANIMAL_MAP[avatarId]?avatarId:'nv01', def=ANIMAL_MAP[id]||ANIMALS[0], pack=animalImages[id]||{};
@@ -950,7 +1136,7 @@
   els.sprintBtn.onpointerdown=()=>player.sprint=true;els.sprintBtn.onpointerup=els.sprintBtn.onpointercancel=()=>player.sprint=false;
   els.returnBtn.onclick=()=>{if(mode==='expedition')returnToBase();else if(mode==='online'&&confirm('Rời phòng và về căn cứ?'))leaveOnlineGame()};
   els.homeBtn.onclick=()=>{if(mode==='expedition'){if(confirm('Kết thúc chuyến thu gom và quay về căn cứ?'))returnToBase()}else if(mode==='online'){if(confirm('Rời phòng online?'))leaveOnlineGame()}else{saveState(true);switchScreen('home')}};
-  els.missionsBtn.onclick=()=>showMissionsModal();els.bagBtn.onclick=()=>showInventoryModal();els.copyRoomLinkBtn.onclick=()=>online&&copyText(`${location.origin}${location.pathname}?room=${online.room}`,'Đã sao chép link phòng.');
+  els.missionsBtn.onclick=()=>showMissionsModal();els.objectiveMini.onclick=()=>{const m=D.MISSIONS.find(x=>x.id===state?.selectedMission);showMissionsModal(m?.chapter||state?.chapter||1)};els.objectiveMini.title='Nhấn để mở hướng dẫn nhiệm vụ';els.bagBtn.onclick=()=>showInventoryModal();els.copyRoomLinkBtn.onclick=()=>online&&copyText(`${location.origin}${location.pathname}?room=${online.room}`,'Đã sao chép link phòng.');
 
   // ----- Nút trang chủ -----
   els.continueBtn.onclick=()=>enterBase();els.newGameBtn.onclick=()=>{if(state&&!confirm('Tạo hồ sơ mới sẽ thay thế tiến trình hiện tại. Hãy xuất save trước nếu cần.'))return;newProfileModal()};

@@ -1,4 +1,4 @@
-const CACHE = 'xuong-tai-sinh-v1-2';
+const CACHE = 'xuong-tai-sinh-v1-3';
 const ASSETS = ['./', './index.html', './styles.css', './game-data.js', './animals-data.js', './game.js', './manifest.json', './assets/icon.svg'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

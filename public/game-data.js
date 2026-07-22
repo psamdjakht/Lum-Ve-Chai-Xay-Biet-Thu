@@ -128,6 +128,15 @@ window.GAME_DATA = (() => {
     { id: 8, name: 'Bãi biển', subtitle: 'Ngày hội cuối hành trình', unlockChapter: 8, color: '#70d6ff', bg: '#ddf7ff', size: [2600, 1500], difficulty: 4, description: 'Thu gom rác biển, tìm đồ cổ và chuẩn bị Ngày hội Tái sinh.' }
   ];
 
+  // Chuẩn hóa công cụ: công cụ sửa chữa không còn chặn thao tác nhặt đồ.
+  // Chỉ máy móc rất nặng mới cần công cụ nâng ngay tại bản đồ.
+  for (const item of items) {
+    if (!item.tool) continue;
+    if (item.id === 'motor_lon' || item.id === 'may_chu_cu') item.pickupTool = item.tool;
+    else item.repairTool = item.tool;
+    delete item.tool;
+  }
+
   const UPGRADES = [
     // Kho
     { id: 'kho_1', branch: 'Kho', name: 'Kệ gỗ đầu tiên', icon: '🗄️', level: 1, cost: { coin: 180, go: 10, sat: 4 }, effect: { storage: 50 }, description: 'Tăng sức chứa kho lên 50 đơn vị.' },
@@ -276,7 +285,7 @@ window.GAME_DATA = (() => {
   ];
 
   return {
-    VERSION: '1.2.0',
+    VERSION: '1.3.0',
     MATERIALS,
     ITEMS: items,
     ITEM_MAP: Object.fromEntries(items.map(i => [i.id, i])),
