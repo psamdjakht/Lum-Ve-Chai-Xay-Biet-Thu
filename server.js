@@ -47,7 +47,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (url.pathname === '/health') {
     commonHeaders(res); res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    return res.end(JSON.stringify({ ok: true, rooms: rooms.size, version: '1.1.0' }));
+    return res.end(JSON.stringify({ ok: true, rooms: rooms.size, version: '1.2.0' }));
   }
   let pathname;
   try { pathname = decodeURIComponent(url.pathname); } catch { pathname = '/'; }
@@ -213,7 +213,7 @@ function challengeGoal(room) {
 function snapshot(room, includeItems = true) {
   return { roomCode: room.code, hostId: room.hostId, status: room.status, challenge: room.challenge, zone: room.zone, progress: room.progress,
     goal: room.goal, endsAt: room.endsAt, createdAt: room.createdAt,
-    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, avatar: p.avatar, x: p.x, y: p.y, facing: p.facing, score: p.score })),
+    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, avatar: p.avatar, x: p.x, y: p.y, facing: p.facing, moving: Boolean(p.moving), score: p.score })),
     world: room.world ? { width: room.world.width, height: room.world.height, obstacles: room.world.obstacles } : { width: 2200, height: 1400, obstacles: [] },
     items: includeItems && room.world ? room.world.items.filter(i => !i.collected) : [] };
 }
@@ -238,14 +238,14 @@ function leavePlayer(room, playerId) {
 
 function onConnection(ws) {
   const session = { roomCode: null, playerId: null };
-  safeSend(ws, { type: 'hello', version: '1.1.0' });
+  safeSend(ws, { type: 'hello', version: '1.2.0' });
   ws.on('message', raw => {
     let msg; try { msg = JSON.parse(raw); } catch { return safeSend(ws, { type: 'error', message: 'Dữ liệu không hợp lệ.' }); }
     try {
       if (msg.type === 'create') {
         if (session.roomCode) return;
         const code = makeCode(), challenge = CHALLENGE_MAP[msg.challenge] ? msg.challenge : 'shared_value', zone = ZONE_MAP[Number(msg.zone)] ? Number(msg.zone) : 1, id = makeId();
-        const player = { id, name: cleanName(msg.name), avatar: safeAvatar(msg.avatar), x: 110, y: ZONE_MAP[zone].size[1] / 2, facing: 1, score: 0, ws, lastMove: 0 };
+        const player = { id, name: cleanName(msg.name), avatar: safeAvatar(msg.avatar), x: 110, y: ZONE_MAP[zone].size[1] / 2, facing: 1, moving: false, score: 0, ws, lastMove: 0 };
         const room = { code, hostId: id, challenge, zone, status: 'waiting', players: new Map([[id, player]]), world: null, progress: 0, goal: 0, endsAt: 0, createdAt: Date.now(), finishedAt: 0 };
         rooms.set(code, room); session.roomCode = code; session.playerId = id;
         return safeSend(ws, { type: 'created', roomCode: code, playerId: id, host: true, snapshot: snapshot(room, false) });
@@ -256,7 +256,7 @@ function onConnection(ws) {
         if (!room) return safeSend(ws, { type: 'error', message: 'Không tìm thấy phòng hoặc phòng đã đóng.' });
         if (room.status !== 'waiting') return safeSend(ws, { type: 'error', message: 'Phòng đã bắt đầu, không thể vào giữa chừng.' });
         if (room.players.size >= 8) return safeSend(ws, { type: 'error', message: 'Phòng đã đủ 8 người.' });
-        const id = makeId(), player = { id, name: cleanName(msg.name), avatar: safeAvatar(msg.avatar), x: 110, y: ZONE_MAP[room.zone].size[1] / 2, facing: 1, score: 0, ws, lastMove: 0 };
+        const id = makeId(), player = { id, name: cleanName(msg.name), avatar: safeAvatar(msg.avatar), x: 110, y: ZONE_MAP[room.zone].size[1] / 2, facing: 1, moving: false, score: 0, ws, lastMove: 0 };
         room.players.set(id, player); session.roomCode = code; session.playerId = id;
         safeSend(ws, { type: 'joined', roomCode: code, playerId: id, host: false, snapshot: snapshot(room, false) });
         return broadcast(room, { type: 'roomUpdate', snapshot: snapshot(room, false) }, id);
@@ -268,7 +268,7 @@ function onConnection(ws) {
         if (room.status !== 'waiting') return;
         room.world = makeWorld(room.zone, room.players.size, room.challenge); room.progress = 0; room.goal = challengeGoal(room);
         room.endsAt = Date.now() + (CHALLENGE_MAP[room.challenge]?.minutes || 8) * 60 * 1000; room.status = 'playing';
-        let idx = 0; for (const p of room.players.values()) { p.x = 105; p.y = 180 + (idx++ * 90) % (room.world.height - 360); p.score = 0; }
+        let idx = 0; for (const p of room.players.values()) { p.x = 105; p.y = 180 + (idx++ * 90) % (room.world.height - 360); p.score = 0; p.moving = false; }
         return broadcast(room, { type: 'started', snapshot: snapshot(room, true) });
       }
       if (msg.type === 'move') {
@@ -276,8 +276,8 @@ function onConnection(ws) {
         const t = Date.now(); if (t - player.lastMove < 55) return; player.lastMove = t;
         const x = Math.max(25, Math.min(room.world.width - 25, Number(msg.x) || player.x)), y = Math.max(25, Math.min(room.world.height - 25, Number(msg.y) || player.y));
         if (Math.hypot(x - player.x, y - player.y) > 90) return;
-        player.x = x; player.y = y; player.facing = Number(msg.facing) < 0 ? -1 : 1;
-        return broadcast(room, { type: 'playerMove', player: { id: player.id, x: player.x, y: player.y, facing: player.facing, score: player.score } }, player.id);
+        player.x = x; player.y = y; player.facing = Number(msg.facing) < 0 ? -1 : 1; player.moving = Boolean(msg.moving);
+        return broadcast(room, { type: 'playerMove', player: { id: player.id, x: player.x, y: player.y, facing: player.facing, moving: player.moving, score: player.score } }, player.id);
       }
       if (msg.type === 'pickup') {
         if (room.status !== 'playing' || !room.world) return;

@@ -276,7 +276,7 @@ window.GAME_DATA = (() => {
   ];
 
   return {
-    VERSION: '1.1.0',
+    VERSION: '1.2.0',
     MATERIALS,
     ITEMS: items,
     ITEM_MAP: Object.fromEntries(items.map(i => [i.id, i])),

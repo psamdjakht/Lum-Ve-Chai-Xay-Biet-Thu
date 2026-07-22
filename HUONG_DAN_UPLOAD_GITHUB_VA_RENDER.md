@@ -19,7 +19,7 @@
 6. Description có thể ghi: `Game Web nhặt đồ, tái chế và xây căn cứ dành cho trẻ em`.
 7. Không chọn Git ignore khác vì dự án đã có `.gitignore`.
 8. Bấm `Create repository`.
-9. Nhập nội dung commit: `Phat hanh Xuong Tai Sinh v1.0.0`.
+9. Nhập nội dung commit: `Nang cap nhan vat dong va duong Kenney v1.2.0`.
 10. Bấm `Commit to main`.
 11. Bấm `Publish repository`.
 12. Muốn mọi người truy cập mã nguồn thì bỏ chọn `Keep this code private`.
@@ -114,14 +114,24 @@ render.yaml
 public/
 ```
 
-## Cập nhật từ bản 1.0.0 lên 1.1.0
-1. Giải nén bản 1.1.0.
+## Cập nhật từ bản 1.0.0 lên 1.2.0
+1. Giải nén bản 1.2.0.
 2. Mở repository cũ trên máy tính.
 3. Xóa các file cũ trong repository, nhưng giữ thư mục `.git` nếu dùng dòng lệnh.
-4. Chép toàn bộ nội dung bản 1.1.0 vào repository.
-5. Mở GitHub Desktop, kiểm tra danh sách thay đổi rồi Commit với nội dung: `Nâng cấp nhân vật và đồ họa bản đồ v1.1.0`.
+4. Chép toàn bộ nội dung bản 1.2.0 vào repository.
+5. Mở GitHub Desktop, kiểm tra danh sách thay đổi rồi Commit với nội dung: `Nâng cấp nhân vật và đồ họa bản đồ v1.2.0`.
 6. Bấm `Push origin`.
 7. Render sẽ tự triển khai lại. Nếu không tự chạy, vào Render chọn `Manual Deploy` → `Deploy latest commit`.
 8. Sau khi Render báo `Live`, mở game và tải lại mạnh: `Ctrl + F5` trên máy tính; trên điện thoại đóng tab rồi mở lại link.
 
 Save bản 1.0.0 vẫn được giữ. Khi game mở lại, hồ sơ cũ tự dùng nhân vật mặc định `Vịt vàng năng động`; có thể đổi trong `Cài đặt & dữ liệu`.
+
+## CẬP NHẬT TỪ BẢN 1.1.0
+1. Giải nén bản 1.2.0.
+2. Sao chép toàn bộ file và thư mục của bản mới đè lên repository cũ.
+3. Không xóa thư mục `.git`.
+4. Mở GitHub Desktop, kiểm tra thay đổi rồi commit với nội dung `Nang cap nhan vat dong va duong Kenney v1.2.0`.
+5. Bấm `Push origin`.
+6. Render sẽ tự triển khai lại. Nếu chưa tự chạy, mở dịch vụ trên Render và chọn `Manual Deploy` → `Deploy latest commit`.
+7. Khi Render báo `Live`, trên máy tính bấm `Ctrl + F5`; trên điện thoại đóng tab cũ rồi mở lại link.
+8. Save cũ vẫn dùng được vì khóa lưu dữ liệu không thay đổi.

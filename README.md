@@ -20,6 +20,8 @@ Game Web tiếng Việt, chơi ngang điện thoại và máy tính. Người ch
 - Save tự động trên trình duyệt; xuất/nhập file save JSON.
 - PWA: có thể thêm game ra màn hình chính.
 - Máy chủ Node.js thuần, không phụ thuộc thư viện ngoài.
+- Nhân vật động bằng dải 4 frame; tự chuyển frame khi đi/chạy và dừng ở tư thế đứng khi không di chuyển.
+- Đường, vỉa hè và lối đi dùng texture nhẹ từ các bộ Kenney CC0 do người dùng cung cấp.
 
 ## Chạy thử trên Windows
 
@@ -74,7 +76,7 @@ Dự án này **không sao chép mã nguồn, lời thoại, bản đồ, tile, 
 Mã nguồn do dự án tạo mới được phát hành theo giấy phép MIT. Xem `LICENSE`.
 
 
-## Phiên bản 1.1.0
+## Phiên bản 1.2.0
 - Tích hợp 22 nhân vật động vật do người dùng cung cấp.
 - Chọn và đổi nhân vật trong hồ sơ/cài đặt.
 - Đồng bộ nhân vật trong phòng online.

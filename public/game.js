@@ -5,6 +5,22 @@
   const ANIMALS = window.ANIMALS_DATA || [{ id:'nv01', name:'Nhân vật', thumb:'', sprite:'' }];
   const ANIMAL_MAP = Object.fromEntries(ANIMALS.map(a => [a.id, a]));
   const animalImages = {};
+  const WORLD_ASSET_URLS = {
+    road_asphalt:'assets/world/roads/asphalt.png',
+    road_dirt:'assets/world/roads/dirt.png',
+    road_pavement:'assets/world/roads/pavement.png',
+    road_concrete:'assets/world/roads/concrete.png',
+    road_stone:'assets/world/roads/stone.png',
+    bench:'assets/world/props/bench.png',
+    dumpster:'assets/world/props/dumpster.png',
+    streetlight:'assets/world/props/streetlight.png',
+    pallet:'assets/world/props/pallet.png',
+    tree:'assets/world/props/tree.png',
+    graveBench:'assets/world/props/grave-bench.png',
+    graveLight:'assets/world/props/grave-light.png',
+    rocks:'assets/world/props/rocks.png'
+  };
+  const worldImages = {};
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -125,9 +141,19 @@
     return ()=>selected;
   }
   function preloadAnimalImages() {
-    for(const a of ANIMALS){const img=new Image();img.decoding='async';img.src=a.sprite;animalImages[a.id]=img;}
+    for (const a of ANIMALS) {
+      const idle = new Image(); idle.decoding = 'async'; idle.src = a.sprite;
+      const walk = new Image(); walk.decoding = 'async'; walk.src = a.walk || a.sprite;
+      animalImages[a.id] = { idle, walk };
+    }
+  }
+  function preloadWorldImages() {
+    for (const [key, src] of Object.entries(WORLD_ASSET_URLS)) {
+      const img = new Image(); img.decoding = 'async'; img.src = src; worldImages[key] = img;
+    }
   }
   preloadAnimalImages();
+  preloadWorldImages();
   function formatPlaytime(sec) { const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60); return h ? `${h}g ${m}p` : `${m} phút`; }
 
   function switchScreen(name) {
@@ -221,7 +247,7 @@
 
   function createBaseWorld() {
     return {
-      width: 1800, height: 1200, bg: '#dff4e8', obstacles: [
+      width: 1800, height: 1200, bg: '#dff4e8', roadStyle:'concrete', obstacles: [
         { x:220,y:150,w:500,h:320,type:'building',style:'warehouse',label:'Nhà kho' },
         { x:1010,y:140,w:420,h:280,type:'building',style:'factory',label:'Xưởng' },
         { x:1020,y:680,w:410,h:270,type:'building',style:'shop',label:'Gian hàng' },
@@ -256,14 +282,14 @@
 
   function zoneTheme(zoneId) {
     const themes = {
-      1:{styles:['house','house','garage','shop'],labels:['Nhà dân','Nhà nhỏ','Tiệm sửa đồ','Cửa hàng cũ'],props:['tree','garden','crate']},
-      2:{styles:['market','shop','market','warehouse'],labels:['Sạp chợ','Quầy tạp hóa','Nhà lồng chợ','Kho hàng'],props:['crate','garden','tree']},
-      3:{styles:['factory','warehouse','garage','factory'],labels:['Xưởng cơ khí','Kho phụ tùng','Nhà máy nhỏ','Xưởng máy'],props:['crate','mud','crate']},
-      4:{styles:['school','library','house','school'],labels:['Trường học','Thư viện','Nhà giáo viên','Phòng học'],props:['tree','garden','tree']},
-      5:{styles:['factory','warehouse','factory','office'],labels:['Nhà máy','Kho công nghiệp','Xưởng lắp ráp','Văn phòng'],props:['mud','crate','pond']},
-      6:{styles:['pavilion','house','shop','pavilion'],labels:['Nhà sinh hoạt','Nhà dân','Quầy nước','Chòi công viên'],props:['garden','tree','pond']},
-      7:{styles:['tech','office','tech','warehouse'],labels:['Trung tâm công nghệ','Văn phòng','Phòng nghiên cứu','Kho thiết bị'],props:['tree','pond','crate']},
-      8:{styles:['beach','cafe','house','beach'],labels:['Chòi biển','Quán nước','Nhà ven biển','Trạm cứu hộ'],props:['pond','tree','garden']}
+      1:{road:'asphalt',styles:['house','house','garage','shop'],labels:['Nhà dân','Nhà nhỏ','Tiệm sửa đồ','Cửa hàng cũ'],props:['tree','garden','crate']},
+      2:{road:'pavement',styles:['market','shop','market','warehouse'],labels:['Sạp chợ','Quầy tạp hóa','Nhà lồng chợ','Kho hàng'],props:['crate','garden','tree']},
+      3:{road:'concrete',styles:['factory','warehouse','garage','factory'],labels:['Xưởng cơ khí','Kho phụ tùng','Nhà máy nhỏ','Xưởng máy'],props:['crate','mud','crate']},
+      4:{road:'pavement',styles:['school','library','house','school'],labels:['Trường học','Thư viện','Nhà giáo viên','Phòng học'],props:['tree','garden','tree']},
+      5:{road:'concrete',styles:['factory','warehouse','factory','office'],labels:['Nhà máy','Kho công nghiệp','Xưởng lắp ráp','Văn phòng'],props:['mud','crate','pond']},
+      6:{road:'dirt',styles:['pavilion','house','shop','pavilion'],labels:['Nhà sinh hoạt','Nhà dân','Quầy nước','Chòi công viên'],props:['garden','tree','pond']},
+      7:{road:'asphalt',styles:['tech','office','tech','warehouse'],labels:['Trung tâm công nghệ','Văn phòng','Phòng nghiên cứu','Kho thiết bị'],props:['tree','pond','crate']},
+      8:{road:'stone',styles:['beach','cafe','house','beach'],labels:['Chòi biển','Quán nước','Nhà ven biển','Trạm cứu hộ'],props:['pond','tree','garden']}
     };
     return themes[zoneId] || themes[1];
   }
@@ -308,7 +334,7 @@
       const item = randomChoice(candidates.length ? candidates : pool, rng);
       items.push(makeWorldItem(item, rng, z, obstacles, false));
     }
-    return { width:z.size[0], height:z.size[1], bg:z.bg, zone:z, obstacles, stations:[], items };
+    return { width:z.size[0], height:z.size[1], bg:z.bg, zone:z, roadStyle:zoneTheme(zoneId).road, obstacles, stations:[], items };
   }
   function rarityChance(r) { return [1, .88, .58, .30, .12][r-1] || .5; }
   function makeWorldItem(item, rng, z, obstacles, guaranteed) {
@@ -739,7 +765,7 @@
     const muddy=world.obstacles?.some(o=>o.type==='mud'&&pointInRect(nx,ny,o));if(muddy){nx=player.x+(nx-player.x)*.48;ny=player.y+(ny-player.y)*.48}
     if(!collides(nx,ny)){player.x=nx;player.y=ny}
     if(Math.abs(input.x)>.05)player.facing=Math.sign(input.x);
-    if(mode==='online'&&online?.connected&&performance.now()-online.lastMoveSent>90){online.lastMoveSent=performance.now();online.send('move',{x:player.x,y:player.y,facing:player.facing})}
+    if(mode==='online'&&online?.connected&&performance.now()-online.lastMoveSent>90){online.lastMoveSent=performance.now();online.send('move',{x:player.x,y:player.y,facing:player.facing,moving:player.moving})}
     const {w,h}=viewSize();camera.x=clamp(player.x-w/2,0,Math.max(0,world.width-w));camera.y=clamp(player.y-h/2,0,Math.max(0,world.height-h));
     scanNearest();updateTimerText();saveTimer+=dt;if(saveTimer>20){saveTimer=0;state.stats.playSeconds+=20;saveState()}
   }
@@ -759,18 +785,95 @@
     const list=mode==='online'?(online?.snapshot?.items||[]):world.items||[];for(const wi of list)if(!wi.collected)drawWorldItem(wi);
     if(mode==='online')drawOnlinePlayers();else drawPlayer(player,'#2f8f6d',state?.profile?.name||'Bạn',state?.profile?.avatar||'nv01');ctx.restore();drawMinimap();
   }
+  function roadStyleForWorld(w) {
+    if (w?.roadStyle) return w.roadStyle;
+    return zoneTheme(currentZone || 1).road || 'asphalt';
+  }
+  function imageReady(img) { return Boolean(img && img.complete && img.naturalWidth); }
+  function drawTextureStrip(img, x, y, width, height, tileWidth = 280) {
+    if (!imageReady(img)) return false;
+    const step = Math.max(40, tileWidth - 1);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, width, height); ctx.clip();
+    for (let xx = x; xx < x + width + step; xx += step) ctx.drawImage(img, xx, y, tileWidth, height);
+    ctx.restore();
+    return true;
+  }
+  function drawVerticalTextureStrip(img, x, y, width, height, tileHeight = 240) {
+    if (!imageReady(img)) return false;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, width, height); ctx.clip();
+    for (let yy = y; yy < y + height + tileHeight; yy += tileHeight - 1) {
+      ctx.save();
+      ctx.translate(x + width / 2, yy + tileHeight / 2);
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(img, -tileHeight / 2, -width / 2, tileHeight, width);
+      ctx.restore();
+    }
+    ctx.restore();
+    return true;
+  }
+  function drawWorldAsset(key, x, y, width = 64, height = 64, flip = false, alpha = 1) {
+    const img = worldImages[key]; if (!imageReady(img)) return false;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y);
+    if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(img, flip ? -width : 0, 0, width, height);
+    ctx.restore(); return true;
+  }
+  function drawBasePaths(w) {
+    const concrete = worldImages.road_concrete;
+    ctx.fillStyle = '#c6cec9';
+    ctx.fillRect(80, 532, w.width - 160, 150);
+    ctx.fillRect(740, 170, 160, 850);
+    drawTextureStrip(concrete, 80, 532, w.width - 160, 150, 250);
+    drawVerticalTextureStrip(concrete, 740, 170, 160, 850, 250);
+    ctx.fillStyle='rgba(255,255,255,.45)';
+    for(let x=110;x<w.width-120;x+=120)ctx.fillRect(x,603,65,6);
+  }
+  function drawRoadsideDecor(w, roadY, style) {
+    const upper = roadY - 76, lower = roadY + 188;
+    const lightKey = style === 'stone' ? 'graveLight' : 'streetlight';
+    const benchKey = style === 'stone' ? 'graveBench' : 'bench';
+    for (let x = 210, n = 0; x < w.width - 120; x += 620, n++) {
+      drawWorldAsset(lightKey, x, n % 2 ? lower - 35 : upper - 20, 58, 74, n % 2 === 1, .92);
+    }
+    for (let x = 520, n = 0; x < w.width - 140; x += 900, n++) {
+      drawWorldAsset(benchKey, x, n % 2 ? upper : lower, 76, 58, n % 2 === 1, .9);
+    }
+    if (style === 'concrete' || style === 'asphalt') {
+      for (let x = 950; x < w.width - 120; x += 1200) {
+        drawWorldAsset('pallet', x, upper + 4, 58, 58, false, .85);
+        drawWorldAsset('dumpster', x + 75, lower - 2, 72, 64, false, .88);
+      }
+    }
+    if (style === 'dirt' || style === 'stone') {
+      for (let x = 760; x < w.width - 100; x += 1050) drawWorldAsset('rocks', x, lower + 2, 56, 48, false, .75);
+    }
+  }
   function drawGround(w){
     ctx.fillStyle=w.bg||'#dff6ed';ctx.fillRect(0,0,w.width,w.height);
-    ctx.strokeStyle='rgba(47,143,109,.055)';ctx.lineWidth=1;
+    ctx.strokeStyle='rgba(47,143,109,.045)';ctx.lineWidth=1;
     for(let x=0;x<w.width;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,w.height);ctx.stroke()}
     for(let y=0;y<w.height;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w.width,y);ctx.stroke()}
-    if(mode!=='base'){
-      const roadY=w.height/2-92;
-      ctx.fillStyle='rgba(255,255,255,.36)';ctx.fillRect(0,roadY-18,w.width,216);
-      ctx.fillStyle='#bed0c9';ctx.fillRect(0,roadY,w.width,180);
-      ctx.fillStyle='rgba(255,255,255,.72)';ctx.fillRect(0,roadY+11,w.width,7);ctx.fillRect(0,roadY+162,w.width,7);
-      ctx.fillStyle='rgba(255,255,255,.66)';for(let x=25;x<w.width;x+=125)ctx.fillRect(x,roadY+86,68,7);
+    if(mode==='base'){drawBasePaths(w);return;}
+    const roadY=w.height/2-92, style=roadStyleForWorld(w);
+    const roadImg=worldImages[`road_${style}`]||worldImages.road_asphalt;
+    const pave=worldImages.road_pavement;
+    ctx.fillStyle=style==='dirt'?'#a47d56':style==='stone'?'#9da3a5':'#59625f';
+    ctx.fillRect(0,roadY,w.width,180);
+    drawTextureStrip(roadImg,0,roadY,w.width,180,300);
+    ctx.fillStyle='#c9c9bf';ctx.fillRect(0,roadY-38,w.width,38);ctx.fillRect(0,roadY+180,w.width,38);
+    drawTextureStrip(pave,0,roadY-38,w.width,38,150);
+    drawTextureStrip(pave,0,roadY+180,w.width,38,150);
+    if(style==='asphalt'||style==='concrete'){
+      ctx.fillStyle='rgba(255,245,176,.85)';
+      for(let x=35;x<w.width;x+=145)ctx.fillRect(x,roadY+86,76,6);
+      for(let x=480;x<w.width;x+=960){
+        ctx.fillStyle='rgba(255,255,255,.8)';
+        for(let i=0;i<6;i++)ctx.fillRect(x+i*18,roadY+18,10,144);
+      }
     }
+    drawRoadsideDecor(w,roadY,style);
   }
   function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
   function drawBuilding(o){
@@ -813,9 +916,19 @@
     if(near||wi.sparkle){ctx.font='bold 10px sans-serif';ctx.fillStyle='rgba(25,53,45,.88)';ctx.fillText(i.name,wi.x,wi.y+31)}ctx.textAlign='left';
   }
   function drawPlayer(p,color,name,avatarId){
-    const id=ANIMAL_MAP[avatarId]?avatarId:'nv01',img=animalImages[id];const moving=Boolean(p.moving);const bob=moving?Math.sin(performance.now()/90+(p.x+p.y)*.01)*2:0;
+    const id=ANIMAL_MAP[avatarId]?avatarId:'nv01', def=ANIMAL_MAP[id]||ANIMALS[0], pack=animalImages[id]||{};
+    const moving=Boolean(p.moving), bob=moving?Math.sin(performance.now()/85+(p.x+p.y)*.01)*2.4:0;
+    const idle=pack.idle, walk=pack.walk;
     ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(0,24,29,10,0,0,Math.PI*2);ctx.fill();ctx.scale(p.facing||1,1);
-    if(img&&img.complete&&img.naturalWidth){ctx.drawImage(img,-48,-61+bob,96,96)}else{ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.fill()}
+    if(moving&&imageReady(walk)){
+      const fw=def.frameWidth||192,fh=def.frameHeight||192,count=def.frameCount||4,fps=def.fps||8;
+      const frame=Math.floor(performance.now()/(1000/fps))%count;
+      ctx.drawImage(walk,frame*fw,0,fw,fh,-48,-61+bob,96,96);
+    }else if(imageReady(idle)){
+      ctx.drawImage(idle,-48,-61,96,96);
+    }else{
+      ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.fill();
+    }
     ctx.restore();ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#23473a';ctx.fillText(name,p.x,p.y-56);ctx.textAlign='left';
   }
   function drawOnlinePlayers(){const players=online?.snapshot?.players||[];const colors=['#2f8f6d','#548cff','#ef8e5c','#a66dd4','#d9a624','#e6678b','#49a8a8','#7a8c55'];for(let i=0;i<players.length;i++){const p=players[i];if(p.id===online.playerId){drawPlayer(player,colors[i],p.name+' (Bạn)',p.avatar||state.profile.avatar)}else drawPlayer(p,colors[i],p.name,p.avatar)}}

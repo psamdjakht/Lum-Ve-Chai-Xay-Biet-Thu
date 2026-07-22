@@ -29,6 +29,11 @@ unique(ANIMALS.map(x => x.id), 'Nhân vật');
 for (const a of ANIMALS) {
   assert(fs.existsSync(path.join(root, 'public', a.thumb)), `Thiếu ảnh đại diện nhân vật ${a.id}`);
   assert(fs.existsSync(path.join(root, 'public', a.sprite)), `Thiếu ảnh chơi nhân vật ${a.id}`);
+  assert(a.walk && fs.existsSync(path.join(root, 'public', a.walk)), `Thiếu dải hoạt ảnh đi bộ ${a.id}`);
+  assert(a.frameCount >= 2 && a.frameWidth > 0 && a.frameHeight > 0, `Cấu hình hoạt ảnh ${a.id} không hợp lệ`);
+}
+for (const file of ['asphalt.png','dirt.png','pavement.png','concrete.png','stone.png']) {
+  assert(fs.existsSync(path.join(root, 'public', 'assets', 'world', 'roads', file)), `Thiếu texture đường ${file}`);
 }
 
 const materials = new Set(Object.keys(D.MATERIALS));

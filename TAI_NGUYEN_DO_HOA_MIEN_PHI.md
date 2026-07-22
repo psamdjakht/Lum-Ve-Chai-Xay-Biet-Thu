@@ -1,6 +1,6 @@
 # Tài nguyên đồ họa miễn phí tham khảo
 
-Bản 1.1.0 đã tự vẽ nhà cửa, cửa hàng, trường học, xưởng, nhà máy, cây, ao và thùng hàng trực tiếp bằng Canvas nên không bắt buộc tải thêm asset.
+Bản 1.2.0 đã tự vẽ nhà cửa, cửa hàng, trường học, xưởng, nhà máy, cây, ao và thùng hàng trực tiếp bằng Canvas nên không bắt buộc tải thêm asset.
 
 Nếu muốn thay phong cách đồ họa sau này, ưu tiên các bộ CC0 để dễ sử dụng và phát hành:
 

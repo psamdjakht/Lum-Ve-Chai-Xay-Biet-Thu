@@ -24,5 +24,10 @@ window.ANIMALS_DATA = [
 ].map(a => ({
   ...a,
   thumb: `assets/animals/${a.id}/thumb.png`,
-  sprite: `assets/animals/${a.id}/sprite.png`
+  sprite: `assets/animals/${a.id}/sprite.png`,
+  walk: `assets/animals/${a.id}/walk.png`,
+  frameWidth: 192,
+  frameHeight: 192,
+  frameCount: 4,
+  fps: 8
 }));
